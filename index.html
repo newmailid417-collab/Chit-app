@@ -1186,7 +1186,7 @@
 
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    if (!db.firebaseUrl) db.firebaseUrl = 'YOUR_FIREBASE_URL_HERE';
+    if (!db.firebaseUrl) db.firebaseUrl = 'https://chit-ledger-3cab5-default-rtdb.firebaseio.com';
 if (!db.pin) db.pin = '4170';
 if (db.pin && db.pin.length === 4) {
   document.getElementById('pinOverlay').style.display = 'flex';
