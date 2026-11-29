@@ -20,7 +20,12 @@
       --red: #b91c1c;
       --red-bg: #fee2e2;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
@@ -89,28 +94,64 @@
       display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
       align-items: center; justify-content: center; padding: 12px; z-index: 50;
     }
-    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; }
     .modal h3 { margin: 0 0 10px; font-size: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     #pinOverlay {
       display: none; position: fixed; inset: 0; background: #0f172a; color: #fff;
       z-index: 100; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
     }
-    .receipt-box {
-      border: 2px solid #1e3a8a; border-radius: 10px; padding: 15px; background: #fff;
+
+    /* COLORFUL PDF DOCUMENT STYLING */
+    .pdf-card {
+      border: 2px solid #1e3a8a; border-radius: 12px; overflow: hidden; background: #ffffff;
     }
-    .receipt-hdr {
-      background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff;
-      padding: 10px 12px; border-radius: 7px; margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
+    .pdf-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+      color: #ffffff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
     }
+    .pdf-banner.emerald {
+      background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%);
+    }
+    .pdf-banner.purple {
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 60%, #8b5cf6 100%);
+    }
+    .pdf-body { padding: 14px 16px; }
+    .pdf-kpi-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .pdf-stat {
+      border-radius: 8px; padding: 9px 10px; border: 1px solid #e2e8f0;
+    }
+    .pdf-stat.green { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .pdf-stat.red { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .pdf-stat.blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .pdf-stat.amber { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .pdf-stat small { display: block; font-size: 9.5px; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
+    .pdf-stat strong { display: block; font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    .chart-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .bar-track {
+      width: 100%; height: 16px; background: #fee2e2; border-radius: 99px; overflow: hidden; display: flex; margin: 6px 0;
+    }
+    .bar-fill-green { background: linear-gradient(90deg, #16a34a, #22c55e); height: 100%; }
+    .bar-fill-blue { background: linear-gradient(90deg, #1d4ed8, #3b82f6); height: 100%; }
+    .bar-fill-amber { background: linear-gradient(90deg, #d97706, #f59e0b); height: 100%; }
+    .mini-bars {
+      display: flex; align-items: flex-end; gap: 4px; height: 64px; padding-top: 8px; border-bottom: 1px solid #cbd5e1;
+    }
+    .mini-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .mini-bar-stick { width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; min-height: 4px; }
+
     .bond-box {
       border: 2px solid #0f172a; border-radius: 8px; padding: 16px; background: #fff; line-height: 1.55; font-size: 12px;
     }
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff; padding: 10px; }
+      #printArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff; padding: 8px; }
       .no-print { display: none !important; }
     }
   </style>
@@ -198,7 +239,7 @@
               <tr>
                 <th>Person / Bank & Type</th>
                 <th>Principal & Rate</th>
-                <th>Schedule / Next Due</th>
+                <th>Start to Today / Next Due</th>
                 <th>Interest / Monthly EMI</th>
                 <th>Paid / Remaining Bal.</th>
                 <th>Actions</th>
@@ -325,14 +366,14 @@
     </div>
   </div>
 
-  <!-- Printable Document Modal (Receipt / Statement / Bilingual Bond) -->
+  <!-- Printable Document Modal (Color Receipt / Statement / Bilingual Bond) -->
   <div class="modal-bg" id="docModal">
-    <div class="modal" style="max-width:720px;">
+    <div class="modal" style="max-width:740px;">
       <div id="printArea"></div>
       <div class="modal-actions no-print">
         <button class="btn btn-outline" onclick="closeModal('docModal')">Close</button>
         <button class="btn btn-green" onclick="shareDocText()">Share Text</button>
-        <button class="btn" onclick="window.print()">Save / Print PDF</button>
+        <button class="btn" onclick="window.print()">Save / Print Color PDF</button>
       </div>
     </div>
   </div>
@@ -445,7 +486,7 @@
     </div>
   </div>
 
-  <!-- Add / Edit Loan & Bank EMI Modal -->
+  <!-- Add / Edit Loan, Compounding & Bank EMI Modal -->
   <div class="modal-bg" id="loanModal">
     <div class="modal">
       <h3 id="lnModalTitle">Add Lending / Borrowing / Bank EMI</h3>
@@ -454,18 +495,22 @@
         <div>
           <label>Transaction Type</label>
           <select id="lnType">
-            <option value="LENT">Money Lent (To Receive)</option>
             <option value="BORROWED">Money Borrowed / Bank Loan (To Pay)</option>
+            <option value="LENT">Money Lent (To Receive)</option>
           </select>
         </div>
-        <div><label>Person / Bank Name</label><input type="text" id="lnPerson" placeholder="e.g., SBI Home Loan or Ramesh"></div>
+        <div><label>Person / Bank Name</label><input type="text" id="lnPerson" placeholder="e.g., SBI Loan or Ramesh"></div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
-        <div><label>Calculation Format</label>
+        <div><label>Calculation & Compounding Format</label>
           <select id="lnCompound" onchange="toggleLoanModeFields()">
-            <option value="EMI">Bank Reducing-Balance EMI Loan</option>
-            <option value="SIMPLE">Private Simple Interest (Till Today)</option>
-            <option value="COMPOUND">Yearly Compound + Simple Days</option>
+            <option value="EMI">Bank Reducing-Balance EMI (Auto From Start Date)</option>
+            <option value="ANNUAL_PAY">Annual Payment Loan (Yearly Installments)</option>
+            <option value="SIMPLE">Simple Interest (Daily Till Today)</option>
+            <option value="MONTHLY">Monthly Compounding (Till Today)</option>
+            <option value="QUARTERLY">Quarterly Compounding (Till Today)</option>
+            <option value="HALF_YEARLY">Half-Yearly Compounding (Till Today)</option>
+            <option value="COMPOUND">Yearly Compounding (Till Today)</option>
           </select>
         </div>
         <div><label>Principal / Loan Amount (Rs.)</label><input type="number" id="lnPrincipal" placeholder="500000" oninput="previewEmiCalc()"></div>
@@ -481,14 +526,14 @@
         <div><label>Interest Rate Value</label><input type="number" step="0.01" id="lnRate" placeholder="9.5" oninput="previewEmiCalc()"></div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
-        <div><label>Loan Start / Disbursal Date</label><input type="date" id="lnDate"></div>
-        <div id="emiTenureWrap"><label>Total Tenure (Months)</label><input type="number" id="lnTenure" value="60" min="1" oninput="previewEmiCalc()"></div>
+        <div><label>Loan Start / Disbursal Date</label><input type="date" id="lnDate" onchange="previewEmiCalc()"></div>
+        <div id="emiTenureWrap"><label id="lnTenureLabel">Total Tenure (Months)</label><input type="number" id="lnTenure" value="60" min="1" oninput="previewEmiCalc()"></div>
       </div>
       <div id="emiExtraFields" class="grid-2" style="margin-bottom:8px;">
-        <div><label>Monthly EMI Due Day (1–31)</label><input type="number" id="lnDueDay" value="5" min="1" max="31"></div>
-        <div><label>Custom Monthly EMI (Optional)</label><input type="number" id="lnCustomEmi" placeholder="Auto-calculated"></div>
+        <div><label id="lnDueDayLabel">Monthly EMI Due Day (1–28)</label><input type="number" id="lnDueDay" value="5" min="1" max="28" onchange="previewEmiCalc()"></div>
+        <div><label>Custom EMI / Installment (Optional)</label><input type="number" id="lnCustomEmi" placeholder="Auto-calculated" oninput="previewEmiCalc()"></div>
       </div>
-      <div id="emiPreviewBox" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:12px;color:var(--primary);font-weight:700;margin-bottom:6px;"></div>
+      <div id="emiPreviewBox" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px;font-size:12px;color:#1e40af;font-weight:700;margin-bottom:6px;"></div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeModal('loanModal')">Cancel</button>
         <button class="btn" onclick="saveLoan()">Save Record</button>
@@ -496,14 +541,14 @@
     </div>
   </div>
 
-  <!-- Part Payment / EMI Receipt Modal -->
+  <!-- Part Payment / Extra EMI Receipt Modal -->
   <div class="modal-bg" id="partPayModal">
     <div class="modal">
-      <h3 id="ppTitle">Record Repayment / EMI Payment</h3>
+      <h3 id="ppTitle">Record Extra Payment / Receipt</h3>
       <input type="hidden" id="ppLoanId">
       <div style="margin-bottom:8px;"><label>Amount Paid / Received (Rs.)</label><input type="number" id="ppAmt"></div>
       <div style="margin-bottom:8px;"><label>Payment Date</label><input type="date" id="ppDate"></div>
-      <div><label>Note / Reference</label><input type="text" id="ppNote" placeholder="e.g., EMI #4 or UPI ref"></div>
+      <div><label>Note / Reference</label><input type="text" id="ppNote" placeholder="e.g., Prepayment or Receipt ref"></div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeModal('partPayModal')">Cancel</button>
         <button class="btn" onclick="savePartPayment()">Save Payment</button>
@@ -644,7 +689,6 @@
       return getPriorWin(chit, memberId, term.termNo) ? term.postChitDue : term.regularDue;
     }
 
-    // FIXED REMAINING TENURE & PAID TILL DATE CALCULATION
     function getMemberStats(chit, mid, upToTermNo) {
       const refTerm = upToTermNo || db.selectedTerm || 1;
       let totalDueAllTerms = 0;
@@ -798,7 +842,7 @@
       document.getElementById('termPayTotals').textContent = `Paid: ${fmt(tPaid)} / ${fmt(tDue)}`;
     }
 
-    // INDIVIDUAL PAYMENT RECEIPT PDF WITH ACCURATE REMAINING TENURE
+    // COLORFUL INDIVIDUAL PAYMENT RECEIPT WITH PROGRESS CHART
     function openReceiptDoc(mid, termNo) {
       const chit = activeChit();
       const m = chit.members.find(x => x.id === mid);
@@ -807,21 +851,22 @@
       const pay = chit.payments[termNo + '_' + mid] || { amount: 0, date: new Date().toISOString().slice(0,10), mode: 'UPI', note: '' };
       const termBal = Math.max(0, due - Number(pay.amount || 0));
       const stats = getMemberStats(chit, mid, termNo);
+      const paidPct = stats.totalDueAllTerms > 0 ? Math.min(100, Math.round((stats.totalPaidTillDate / stats.totalDueAllTerms) * 100)) : 0;
       const rcptNo = `RCT-T${termNo}-${mid}-${(pay.date || new Date().toISOString().slice(0,10)).replace(/-/g,'')}`;
 
       const futureTerms = chit.terms.filter(x => x.termNo > termNo);
       const nextTermText = futureTerms.length > 0
-        ? `T${futureTerms[0].termNo} (${futureTerms[0].date}) - ${fmt(getDue(chit, mid, futureTerms[0]))}`
+        ? `T${futureTerms[0].termNo} (${futureTerms[0].date}) — ${fmt(getDue(chit, mid, futureTerms[0]))}`
         : 'Final Term Completed';
 
-      lastShareSummary = `CHIT PAYMENT RECEIPT (${rcptNo})\nChit: ${chit.name}\nMember: ${m.name}\nTerm: T${termNo} (${t.date})\nThis Term Paid: ${fmt(pay.amount)} / ${fmt(due)}\nTotal Paid Till Date: ${fmt(stats.totalPaidTillDate)}\nRemaining Balance Payable: ${fmt(stats.remainingBalance)}\nRemaining Tenure: ${stats.remainingTermsCount} of ${stats.totalTerms} terms left`;
+      lastShareSummary = `CHIT PAYMENT RECEIPT (${rcptNo})\nChit: ${chit.name}\nMember: ${m.name}\nTerm: T${termNo} (${t.date})\nThis Term Paid: ${fmt(pay.amount)} / ${fmt(due)}\nTotal Paid Till Date: ${fmt(stats.totalPaidTillDate)} (${paidPct}%)\nRemaining Balance: ${fmt(stats.remainingBalance)}\nRemaining Tenure: ${stats.remainingTermsCount} of ${stats.totalTerms} terms left`;
 
       document.getElementById('printArea').innerHTML = `
-        <div class="receipt-box">
-          <div class="receipt-hdr">
+        <div class="pdf-card">
+          <div class="pdf-banner">
             <div>
               <strong style="font-size:15px;">CHIT INSTALLMENT PAYMENT RECEIPT</strong><br>
-              <small>${chit.name}</small>
+              <span style="font-size:11.5px;opacity:0.9;">${chit.name}</span>
             </div>
             <div style="text-align:right;font-size:11px;">
               Receipt #: <b>${rcptNo}</b><br>
@@ -829,30 +874,217 @@
             </div>
           </div>
 
-          <table style="width:100%;margin-bottom:12px;">
-            <tr><td><b>Member Name</b></td><td><b>${m.name}</b> ${m.phone ? '(' + m.phone + ')' : ''}</td></tr>
-            <tr><td><b>Member Chit Status</b></td><td>${stats.winTerm ? 'Prized Member (Won T' + stats.winTerm.termNo + ' - ' + fmt(stats.winTerm.payoutAmount) + ')' : 'Non-Prized Member'}</td></tr>
-            <tr><td><b>Current Term / Month</b></td><td>Term ${termNo} of ${stats.totalTerms} (${t.date})</td></tr>
-            <tr><td><b>Current Term Due</b></td><td>${fmt(due)}</td></tr>
-            <tr><td><b>Amount Received Now</b></td><td style="color:#15803d;font-weight:800;font-size:15px;">${fmt(pay.amount)}</td></tr>
-            <tr><td><b>Balance for This Term</b></td><td>${fmt(termBal)}</td></tr>
-            <tr><td><b>Payment Mode & Ref</b></td><td>${pay.mode} ${pay.note ? '- ' + pay.note : ''}</td></tr>
-          </table>
+          <div class="pdf-body">
+            <div class="pdf-kpi-row">
+              <div class="pdf-stat green">
+                <small>Paid This Term (T${termNo})</small>
+                <strong>${fmt(pay.amount)}</strong>
+              </div>
+              <div class="pdf-stat blue">
+                <small>Total Paid Till Date</small>
+                <strong>${fmt(stats.totalPaidTillDate)}</strong>
+              </div>
+              <div class="pdf-stat red">
+                <small>Remaining Payable</small>
+                <strong>${fmt(stats.remainingBalance)}</strong>
+              </div>
+            </div>
 
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;">
-            <strong style="font-size:12px;color:#1e3a8a;display:block;margin-bottom:6px;">OVERALL ACCOUNT & REMAINING TENURE SUMMARY</strong>
-            <table style="width:100%;">
-              <tr><td><b>Total Paid Till Date (All Terms)</b></td><td style="color:#15803d;font-weight:800;">${fmt(stats.totalPaidTillDate)}</td></tr>
-              <tr><td><b>Total Chit Payable (Full Tenure)</b></td><td>${fmt(stats.totalDueAllTerms)}</td></tr>
-              <tr><td><b>Remaining Balance Payable</b></td><td style="color:#b91c1c;font-weight:800;">${fmt(stats.remainingBalance)}</td></tr>
-              <tr><td><b>Remaining Tenure</b></td><td><b>${stats.remainingTermsCount} Terms Left</b> (After Term ${termNo} of ${stats.totalTerms})</td></tr>
+            <div class="chart-box">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:#15803d;">Completed: ${paidPct}% (${fmt(stats.totalPaidTillDate)})</span>
+                <span style="color:#b91c1c;">Remaining: ${100 - paidPct}% (${stats.remainingTermsCount} Terms Left)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill-green" style="width:${paidPct}%;"></div>
+              </div>
+            </div>
+
+            <table style="width:100%;margin-bottom:10px;">
+              <tr><td style="width:42%;"><b>Member Name</b></td><td><b>${m.name}</b> ${m.phone ? '(' + m.phone + ')' : ''}</td></tr>
+              <tr><td><b>Chit Prize Status</b></td><td>${stats.winTerm ? '<span class="badge b-blue">Prized in T' + stats.winTerm.termNo + ' (' + fmt(stats.winTerm.payoutAmount) + ')</span>' : '<span class="badge">Non-Prized Member</span>'}</td></tr>
+              <tr><td><b>Current Term & Due</b></td><td>Term ${termNo} of ${stats.totalTerms} (${t.date}) — Due: ${fmt(due)}</td></tr>
+              <tr><td><b>Current Term Balance</b></td><td>${fmt(termBal)}</td></tr>
+              <tr><td><b>Payment Mode & Ref</b></td><td>${pay.mode} ${pay.note ? '- ' + pay.note : ''}</td></tr>
+              <tr><td><b>Total Chit Commitment</b></td><td>${fmt(stats.totalDueAllTerms)} (Across ${stats.totalTerms} Terms)</td></tr>
+              <tr><td><b>Remaining Tenure</b></td><td><b>${stats.remainingTermsCount} Terms Left</b> (After Term ${termNo})</td></tr>
               <tr><td><b>Next Scheduled Installment</b></td><td>${nextTermText}</td></tr>
             </table>
+
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:16px;border-top:1px dashed #cbd5e1;padding-top:8px;">
+              <span>Member Signature</span>
+              <span>Foreman / Authorized Signatory</span>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('docModal').style.display = 'flex';
+    }
+
+    // COLORFUL INDIVIDUAL MEMBER FULL STATEMENT PDF WITH TERM-BY-TERM BAR CHART
+    function openMemberStatementDoc(mid) {
+      const chit = activeChit();
+      const m = chit.members.find(x => x.id === mid);
+      const stats = getMemberStats(chit, mid, db.selectedTerm);
+      const paidPct = stats.totalDueAllTerms > 0 ? Math.min(100, Math.round((stats.totalPaidTillDate / stats.totalDueAllTerms) * 100)) : 0;
+      const maxDue = Math.max(1, ...chit.terms.map(t => getDue(chit, mid, t)));
+
+      const barsHtml = chit.terms.map(t => {
+        const due = getDue(chit, mid, t);
+        const paid = Number((chit.payments[t.termNo + '_' + mid] || {}).amount || 0);
+        const hPct = due === 0 ? 15 : Math.max(10, Math.round(((paid > 0 ? paid : due) / maxDue) * 52));
+        const color = due === 0 || paid >= due ? '#16a34a' : (paid > 0 ? '#f59e0b' : '#cbd5e1');
+        return `
+          <div class="mini-bar-col">
+            <div class="mini-bar-stick" style="height:${hPct}px;background:${color};"></div>
+            <span style="font-size:9px;color:#475569;margin-top:2px;">T${t.termNo}</span>
+          </div>
+        `;
+      }).join('');
+
+      const rowsHtml = chit.terms.map(t => {
+        const due = getDue(chit, mid, t);
+        const pay = chit.payments[t.termNo + '_' + mid] || { amount: 0, date: '-', mode: '-' };
+        const bal = due - Number(pay.amount || 0);
+        return `
+          <tr>
+            <td><b>T${t.termNo}</b> (${t.date})</td>
+            <td>${fmt(due)}</td>
+            <td style="color:#15803d;font-weight:700;">${fmt(pay.amount)}</td>
+            <td style="color:${bal > 0 ? '#b91c1c' : '#64748b'};">${fmt(bal)}</td>
+            <td>${pay.date || '-'} (${pay.mode || '-'})</td>
+          </tr>
+        `;
+      }).join('');
+
+      lastShareSummary = `MEMBER CHIT STATEMENT - ${m.name}\nChit: ${chit.name}\nPaid Till Date: ${fmt(stats.totalPaidTillDate)}\nRemaining Payable: ${fmt(stats.remainingBalance)}\nRemaining Tenure: ${stats.remainingTermsCount} of ${stats.totalTerms} terms`;
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="pdf-card">
+          <div class="pdf-banner emerald">
+            <div>
+              <strong style="font-size:15px;">MEMBER LEDGER STATEMENT — ${m.name.toUpperCase()}</strong><br>
+              <span style="font-size:11.5px;opacity:0.9;">${chit.name}</span>
+            </div>
+            <div style="text-align:right;font-size:11px;">
+              As of: <b>${new Date().toLocaleDateString('en-IN')}</b><br>
+              Status: <b>${stats.winTerm ? 'Prized (T' + stats.winTerm.termNo + ')' : 'Non-Prized'}</b>
+            </div>
           </div>
 
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:16px;border-top:1px dashed #cbd5e1;padding-top:8px;">
-            <span>Member Signature</span>
-            <span>Foreman / Authorized Signatory</span>
+          <div class="pdf-body">
+            <div class="pdf-kpi-row">
+              <div class="pdf-stat green">
+                <small>Paid Till Date</small>
+                <strong>${fmt(stats.totalPaidTillDate)}</strong>
+              </div>
+              <div class="pdf-stat red">
+                <small>Remaining Payable</small>
+                <strong>${fmt(stats.remainingBalance)}</strong>
+              </div>
+              <div class="pdf-stat blue">
+                <small>Remaining Tenure</small>
+                <strong>${stats.remainingTermsCount} / ${stats.totalTerms} Terms</strong>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:4px;">
+                <span>Term-by-Term Payment Visual (${paidPct}% Paid)</span>
+                <span><span style="color:#16a34a;">■ Paid</span> &nbsp; <span style="color:#f59e0b;">■ Partial</span> &nbsp; <span style="color:#94a3b8;">■ Upcoming</span></span>
+              </div>
+              <div class="mini-bars">${barsHtml}</div>
+            </div>
+
+            <table>
+              <thead>
+                <tr><th>Term</th><th>Due</th><th>Paid</th><th>Balance</th><th>Date / Mode</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById('docModal').style.display = 'flex';
+    }
+
+    // COLORFUL INDIVIDUAL LOAN / EMI STATEMENT PDF WITH PRINCIPAL VS INTEREST CHART
+    function openLoanStatementDoc(loanId) {
+      const l = db.loans.find(x => x.id === loanId);
+      if (!l) return;
+      const c = calcLoanMetrics(l);
+      const rateLabel = l.rateType === 'RUPEE' ? `Rs. ${l.rate} per 100 / month` : `${l.rate}% per annum`;
+      const totalObligation = c.paid + c.net;
+      const paidPct = totalObligation > 0 ? Math.min(100, Math.round((c.paid / totalObligation) * 100)) : 0;
+
+      const repRows = (l.repayments || []).map((r, i) => `
+        <tr><td>#${i + 1}</td><td>${r.date}</td><td style="color:#15803d;font-weight:700;">${fmt(r.amount)}</td><td>${r.note || '-'}</td></tr>
+      `).join('') || `<tr><td colspan="4" style="text-align:center;color:#64748b;">No extra manual payments logged</td></tr>`;
+
+      lastShareSummary = `LOAN / EMI STATEMENT - ${l.person}\nType: ${l.type} (${l.compound})\nPrincipal: ${fmt(l.principal)} @ ${rateLabel}\n${c.isScheduleMode ? c.installmentLabel + ': ' + fmt(c.emi) + '\nRemaining Installments: ' + c.remEmis + ' of ' + c.tenure + '\nNext Due Date: ' + c.nextDueDate : 'Interest Till Today: ' + fmt(c.interest)}\nRemaining Balance: ${fmt(c.net)}`;
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="pdf-card">
+          <div class="pdf-banner purple">
+            <div>
+              <strong style="font-size:15px;">${c.isScheduleMode ? 'LOAN AMORTIZATION & EMI STATEMENT' : 'COMPOUND / SIMPLE INTEREST STATEMENT'}</strong><br>
+              <span style="font-size:11.5px;opacity:0.9;">Party / Bank: <b>${l.person}</b> (${l.type === 'LENT' ? 'Receivable' : 'Payable'})</span>
+            </div>
+            <div style="text-align:right;font-size:11px;">
+              As of: <b>${new Date().toLocaleDateString('en-IN')}</b><br>
+              Elapsed: <b>${c.days} Days</b>
+            </div>
+          </div>
+
+          <div class="pdf-body">
+            <div class="pdf-kpi-row">
+              <div class="pdf-stat blue">
+                <small>Sanctioned Principal</small>
+                <strong>${fmt(l.principal)}</strong>
+              </div>
+              <div class="pdf-stat green">
+                <small>Total Paid Till Date</small>
+                <strong>${fmt(c.paid)}</strong>
+              </div>
+              <div class="pdf-stat red">
+                <small>Remaining Balance</small>
+                <strong>${fmt(c.net)}</strong>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:#15803d;">Repaid: ${paidPct}% (${fmt(c.paid)})</span>
+                <span style="color:#b91c1c;">Outstanding: ${100 - paidPct}% (${fmt(c.net)})</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill-blue" style="width:${paidPct}%;"></div>
+              </div>
+            </div>
+
+            <table style="margin-bottom:10px;">
+              <tr><td style="width:42%;"><b>Party / Bank Name</b></td><td><b>${l.person}</b></td></tr>
+              <tr><td><b>Principal Amount</b></td><td>${fmt(l.principal)}</td></tr>
+              <tr><td><b>Interest Rate & Mode</b></td><td>${rateLabel} — <span class="badge b-blue">${c.modeLabel}</span></td></tr>
+              <tr><td><b>Start / Disbursal Date</b></td><td>${l.startDate} (${c.days} days elapsed)</td></tr>
+              ${c.isScheduleMode ? `
+                <tr><td><b>${c.installmentLabel} Amount</b></td><td style="color:#1d4ed8;font-weight:800;">${fmt(c.emi)}</td></tr>
+                <tr><td><b>Installments Paid (Auto + Manual)</b></td><td><b>${c.paidEmis} Paid</b> (${c.autoScheduledPaid} by date + ${c.extraManualCount} manual)</td></tr>
+                <tr><td><b>Remaining Installments</b></td><td style="color:#b91c1c;font-weight:800;">${c.remEmis} of ${c.tenure} Left</td></tr>
+                <tr><td><b>Next Due Date</b></td><td style="color:#b45309;font-weight:700;">${c.nextDueDate}</td></tr>
+              ` : `
+                <tr><td><b>Accrued Interest Till Today</b></td><td style="color:#1d4ed8;font-weight:800;">${fmt(c.interest)}</td></tr>
+                <tr><td><b>Total Payable (Principal + Int.)</b></td><td>${fmt(l.principal + c.interest)}</td></tr>
+                <tr><td><b>Less: Repayments Made</b></td><td style="color:#15803d;font-weight:700;">- ${fmt(c.paid)}</td></tr>
+              `}
+              <tr><td><b>Net Balance Due Today</b></td><td style="font-weight:800;font-size:15px;color:#0f172a;">${fmt(c.net)}</td></tr>
+            </table>
+
+            <strong style="font-size:12px;">Recorded Manual / Prepayment Receipts</strong>
+            <table style="margin-top:4px;">
+              <thead><tr><th>#</th><th>Date</th><th>Amount</th><th>Note</th></tr></thead>
+              <tbody>${repRows}</tbody>
+            </table>
           </div>
         </div>
       `;
@@ -896,10 +1128,10 @@
       closeModal('bondSetupModal');
       document.getElementById('printArea').innerHTML = `
         <div class="bond-box">
-          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+          <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:12px;border-radius:6px;text-align:center;margin-bottom:10px;">
             <strong style="font-size:15px;">చిట్ బహుమతి రసీదు & పూచీకత్తు బాండ్ పత్రము</strong><br>
             <strong style="font-size:14px;">CHIT PRIZE RECEIPT & SURETY REPAYMENT BOND</strong><br>
-            <span style="font-size:11.5px;color:#475569;">Chit Group (చిట్ గ్రూప్): <b>${chit.name}</b> | Date (తేదీ): <b>${t.winDate || new Date().toLocaleDateString('en-IN')}</b></span>
+            <span style="font-size:11.5px;opacity:0.9;">Chit Group (చిట్ గ్రూప్): <b>${chit.name}</b> | Date (తేదీ): <b>${t.winDate || new Date().toLocaleDateString('en-IN')}</b></span>
           </div>
 
           <table style="width:100%;margin-bottom:10px;">
@@ -942,108 +1174,6 @@
             <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Sureties (పూచీదారుల సంతకాలు)</b><br>Guarantor 1 & 2</div>
             <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Foreman / Witness (నిర్వాహకుడు)</b><br>Signature & Date</div>
           </div>
-        </div>
-      `;
-      document.getElementById('docModal').style.display = 'flex';
-    }
-
-    // INDIVIDUAL MEMBER FULL STATEMENT PDF
-    function openMemberStatementDoc(mid) {
-      const chit = activeChit();
-      const m = chit.members.find(x => x.id === mid);
-      const stats = getMemberStats(chit, mid, db.selectedTerm);
-
-      const rowsHtml = chit.terms.map(t => {
-        const due = getDue(chit, mid, t);
-        const pay = chit.payments[t.termNo + '_' + mid] || { amount: 0, date: '-', mode: '-' };
-        const bal = due - Number(pay.amount || 0);
-        return `
-          <tr>
-            <td>T${t.termNo} (${t.date})</td>
-            <td>${fmt(due)}</td>
-            <td style="color:#15803d;font-weight:700;">${fmt(pay.amount)}</td>
-            <td>${fmt(bal)}</td>
-            <td>${pay.date || '-'} (${pay.mode || '-'})</td>
-          </tr>
-        `;
-      }).join('');
-
-      lastShareSummary = `MEMBER CHIT STATEMENT - ${m.name}\nChit: ${chit.name}\nPaid Till Date: ${fmt(stats.totalPaidTillDate)}\nRemaining Payable: ${fmt(stats.remainingBalance)}\nRemaining Tenure: ${stats.remainingTermsCount} of ${stats.totalTerms} terms`;
-
-      document.getElementById('printArea').innerHTML = `
-        <div class="receipt-box">
-          <div class="receipt-hdr">
-            <div>
-              <strong style="font-size:15px;">MEMBER LEDGER STATEMENT</strong><br>
-              <small>${chit.name}</small>
-            </div>
-            <div style="text-align:right;font-size:11px;">
-              As of: <b>${new Date().toLocaleDateString('en-IN')}</b>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;background:#f8fafc;padding:8px;border-radius:8px;font-size:12px;">
-            <div>Member: <b>${m.name}</b></div>
-            <div>Chit Taken: <b>${stats.winTerm ? 'T' + stats.winTerm.termNo + ' (' + fmt(stats.winTerm.payoutAmount) + ')' : 'Pending'}</b></div>
-            <div>Paid Till Date: <b style="color:#15803d;">${fmt(stats.totalPaidTillDate)}</b></div>
-            <div>Remaining Payable: <b style="color:#b91c1c;">${fmt(stats.remainingBalance)}</b></div>
-            <div>Remaining Tenure: <b>${stats.remainingTermsCount} of ${stats.totalTerms} terms</b></div>
-            <div>Total Commitment: <b>${fmt(stats.totalDueAllTerms)}</b></div>
-          </div>
-          <table>
-            <thead>
-              <tr><th>Term</th><th>Due</th><th>Paid</th><th>Balance</th><th>Date / Mode</th></tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-      `;
-      document.getElementById('docModal').style.display = 'flex';
-    }
-
-    // INDIVIDUAL LOAN / EMI STATEMENT PDF
-    function openLoanStatementDoc(loanId) {
-      const l = db.loans.find(x => x.id === loanId);
-      if (!l) return;
-      const c = calcLoanMetrics(l);
-      const rateLabel = l.rateType === 'RUPEE' ? `Rs. ${l.rate} per 100 / month` : `${l.rate}% per annum`;
-      const repRows = (l.repayments || []).map((r, i) => `
-        <tr><td>#${i + 1}</td><td>${r.date}</td><td>${fmt(r.amount)}</td><td>${r.note || '-'}</td></tr>
-      `).join('') || `<tr><td colspan="4" style="text-align:center;color:#64748b;">No repayments recorded yet</td></tr>`;
-
-      lastShareSummary = `LOAN / EMI STATEMENT - ${l.person}\nType: ${l.type} (${l.compound})\nPrincipal: ${fmt(l.principal)} @ ${rateLabel}\n${c.isEmi ? 'Monthly EMI: ' + fmt(c.emi) + '\nRemaining EMIs: ' + c.remEmis + ' of ' + c.tenure + '\nNext Due Date: ' + c.nextDueDate : 'Interest Till Today: ' + fmt(c.interest)}\nRemaining Balance: ${fmt(c.net)}`;
-
-      document.getElementById('printArea').innerHTML = `
-        <div class="receipt-box">
-          <div class="receipt-hdr">
-            <div>
-              <strong style="font-size:15px;">${c.isEmi ? 'BANK EMI LOAN STATEMENT' : 'INTEREST ACCOUNT STATEMENT'}</strong><br>
-              <small>${l.type === 'LENT' ? 'Amount Lent (Receivable)' : 'Amount Borrowed / Loan (Payable)'}</small>
-            </div>
-            <div style="text-align:right;font-size:11px;">
-              As of: <b>${new Date().toLocaleDateString('en-IN')}</b>
-            </div>
-          </div>
-          <table style="margin-bottom:10px;">
-            <tr><td><b>Party / Bank Name</b></td><td>${l.person}</td></tr>
-            <tr><td><b>Principal / Loan Amount</b></td><td>${fmt(l.principal)}</td></tr>
-            <tr><td><b>Interest Rate & Mode</b></td><td>${rateLabel} (${c.isEmi ? 'Reducing Balance EMI' : l.compound})</td></tr>
-            <tr><td><b>Start Date</b></td><td>${l.startDate} (${c.days} days elapsed)</td></tr>
-            ${c.isEmi ? `
-              <tr><td><b>Monthly EMI Amount</b></td><td style="color:#1d4ed8;font-weight:800;">${fmt(c.emi)}</td></tr>
-              <tr><td><b>EMI Tenure Progress</b></td><td>${c.paidEmis} Paid / <b>${c.remEmis} EMIs Remaining</b> (of ${c.tenure} months)</td></tr>
-              <tr><td><b>Next EMI Due Date</b></td><td style="color:#b45309;font-weight:700;">${c.nextDueDate}</td></tr>
-              <tr><td><b>Remaining Principal Balance</b></td><td style="color:#b91c1c;font-weight:800;font-size:15px;">${fmt(c.net)}</td></tr>
-            ` : `
-              <tr><td><b>Accrued Interest Till Today</b></td><td style="color:#1d4ed8;font-weight:700;">${fmt(c.interest)}</td></tr>
-              <tr><td><b>Total Repayments Made</b></td><td style="color:#15803d;font-weight:700;">${fmt(c.paid)}</td></tr>
-              <tr><td><b>Net Balance Due Today</b></td><td style="font-weight:800;font-size:15px;">${fmt(c.net)}</td></tr>
-            `}
-          </table>
-          <strong style="font-size:12px;">Payment / EMI History</strong>
-          <table style="margin-top:4px;">
-            <thead><tr><th>#</th><th>Date</th><th>Amount</th><th>Note</th></tr></thead>
-            <tbody>${repRows}</tbody>
-          </table>
         </div>
       `;
       document.getElementById('docModal').style.display = 'flex';
@@ -1209,67 +1339,142 @@
       renderAll();
     }
 
-    // BANK REDUCING-BALANCE EMI & DAILY INTEREST ENGINE
+    // HELPER: Count scheduled monthly or annual due dates elapsed from start date till today
+    function countScheduledInstallmentsElapsed(startStr, today, dueDay, isAnnual) {
+      const s = new Date(startStr);
+      if (isNaN(s.getTime()) || s > today) return 0;
+      let count = 0;
+      if (isAnnual) {
+        let yr = s.getFullYear() + 1;
+        while (true) {
+          const dt = new Date(yr, s.getMonth(), Math.min(28, dueDay));
+          if (dt <= today) { count++; yr++; }
+          else break;
+        }
+      } else {
+        let y = s.getFullYear();
+        let m = s.getMonth();
+        const firstDue = new Date(y, m, Math.min(28, dueDay));
+        if (firstDue <= s) m += 1;
+        while (true) {
+          const dt = new Date(y, m, Math.min(28, dueDay));
+          if (dt <= today) { count++; m += 1; }
+          else break;
+        }
+      }
+      return count;
+    }
+
+    // COMPREHENSIVE EMI (AUTO FROM START DATE TILL TODAY), ANNUAL INSTALLMENT & COMPOUNDING ENGINE
     function calcLoanMetrics(loan) {
-      const start = new Date(loan.startDate || new Date().toISOString().slice(0, 10));
+      const startStr = loan.startDate || new Date().toISOString().slice(0, 10);
+      const start = new Date(startStr);
       const today = new Date();
       const days = Math.max(0, Math.floor((today - start) / 86400000));
       const monthlyRate = loan.rateType === 'RUPEE' ? (Number(loan.rate || 0) / 100) : (Number(loan.rate || 0) / 1200);
+      const annualRate = monthlyRate * 12;
       const P = Number(loan.principal || 0);
       const reps = Array.isArray(loan.repayments) ? loan.repayments : [];
-      const paid = reps.reduce((s, r) => s + Number(r.amount || 0), 0);
+      const manualPaid = reps.reduce((s, r) => s + Number(r.amount || 0), 0);
+      const mode = loan.compound || 'SIMPLE';
 
-      if (loan.compound === 'EMI') {
-        const n = Math.max(1, Number(loan.tenure || 12));
-        const r = monthlyRate;
-        const autoEmi = r > 0 ? (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : (P / n);
-        const emi = Number(loan.customEmi) > 0 ? Number(loan.customEmi) : autoEmi;
-        const paidEmis = emi > 0 ? Math.min(n, Math.floor(paid / emi)) : 0;
+      // 1. BANK REDUCING-BALANCE MONTHLY EMI OR ANNUAL INSTALLMENT LOAN (AUTO-CALCULATES ALREADY PAID FROM START DATE TILL TODAY)
+      if (mode === 'EMI' || mode === 'ANNUAL_PAY') {
+        const isAnnual = mode === 'ANNUAL_PAY';
+        const n = Math.max(1, Number(loan.tenure || (isAnnual ? 5 : 60)));
+        const periodRate = isAnnual ? annualRate : monthlyRate;
+        const autoInst = periodRate > 0
+          ? (P * periodRate * Math.pow(1 + periodRate, n)) / (Math.pow(1 + periodRate, n) - 1)
+          : (P / n);
+        const emi = Number(loan.customEmi) > 0 ? Number(loan.customEmi) : autoInst;
+        const dueDay = Math.min(28, Math.max(1, Number(loan.dueDay || start.getDate() || 5)));
+
+        const autoScheduledPaid = Math.min(n, countScheduledInstallmentsElapsed(startStr, today, dueDay, isAnnual));
+        const extraEmisFromManual = emi > 0 ? Math.floor(manualPaid / emi) : 0;
+        const paidEmis = Math.min(n, autoScheduledPaid + extraEmisFromManual);
         const remEmis = Math.max(0, n - paidEmis);
 
         let remPrincipal = P;
         for (let k = 0; k < paidEmis; k++) {
-          const intPart = remPrincipal * r;
+          const intPart = remPrincipal * periodRate;
           const prinPart = Math.max(0, emi - intPart);
           remPrincipal = Math.max(0, remPrincipal - prinPart);
         }
-        const partialRemainder = Math.max(0, paid - paidEmis * emi);
+        const partialRemainder = Math.max(0, manualPaid - extraEmisFromManual * emi);
         remPrincipal = Math.max(0, remPrincipal - partialRemainder);
 
-        const dueDay = Math.min(28, Math.max(1, Number(loan.dueDay || start.getDate() || 5)));
-        let nextDue = new Date(today.getFullYear(), today.getMonth(), dueDay);
-        if (nextDue <= today) {
-          nextDue = new Date(today.getFullYear(), today.getMonth() + 1, dueDay);
+        let nextDue;
+        if (isAnnual) {
+          nextDue = new Date(start.getFullYear() + paidEmis + 1, start.getMonth(), dueDay);
+          if (nextDue <= today) nextDue = new Date(today.getFullYear() + 1, start.getMonth(), dueDay);
+        } else {
+          nextDue = new Date(today.getFullYear(), today.getMonth(), dueDay);
+          if (nextDue <= today) nextDue = new Date(today.getFullYear(), today.getMonth() + 1, dueDay);
         }
-        const nextDueDate = remEmis > 0 ? nextDue.toISOString().slice(0, 10) : 'Loan Closed';
+        const nextDueDate = remEmis > 0 ? nextDue.toISOString().slice(0, 10) : 'Loan Fully Paid';
+        const totalPaid = Math.min(emi * n, autoScheduledPaid * emi + manualPaid);
 
         return {
-          isEmi: true,
+          isScheduleMode: true,
+          modeLabel: isAnnual ? 'Annual Installment Loan' : 'Bank Reducing EMI',
+          installmentLabel: isAnnual ? 'Annual Installment' : 'Monthly EMI',
           days,
           emi,
           tenure: n,
+          autoScheduledPaid,
+          extraManualCount: reps.length,
           paidEmis,
           remEmis,
           nextDueDate,
           interest: Math.max(0, emi * n - P),
-          paid,
+          paid: totalPaid,
           net: remPrincipal
         };
       }
 
+      // 2. COMPOUNDING & SIMPLE INTEREST MODES (MONTHLY, QUARTERLY, HALF-YEARLY, YEARLY, SIMPLE)
       let interest = 0;
-      if (loan.compound === 'COMPOUND' && days >= 365) {
-        const fullYears = Math.floor(days / 365);
+      let modeLabel = 'Simple Interest';
+      if (mode === 'MONTHLY') {
+        modeLabel = 'Monthly Compound';
+        const fullMonths = Math.floor(days / 30);
+        const remDays = days % 30;
+        const amt = P * Math.pow(1 + monthlyRate, fullMonths);
+        interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
+      } else if (mode === 'QUARTERLY') {
+        modeLabel = 'Quarterly Compound';
+        const qRate = annualRate / 4;
+        const fullQ = Math.floor(days / 91.25);
+        const remDays = days - fullQ * 91.25;
+        const amt = P * Math.pow(1 + qRate, fullQ);
+        interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
+      } else if (mode === 'HALF_YEARLY') {
+        modeLabel = 'Half-Yearly Compound';
+        const hRate = annualRate / 2;
+        const fullH = Math.floor(days / 182.5);
+        const remDays = days - fullH * 182.5;
+        const amt = P * Math.pow(1 + hRate, fullH);
+        interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
+      } else if (mode === 'COMPOUND') {
+        modeLabel = 'Yearly Compound';
+        const fullY = Math.floor(days / 365);
         const remDays = days % 365;
-        const annualRate = monthlyRate * 12;
-        const compoundedAmt = P * Math.pow(1 + annualRate, fullYears);
-        interest = (compoundedAmt - P) + (compoundedAmt * monthlyRate * (remDays / 30));
+        const amt = P * Math.pow(1 + annualRate, fullY);
+        interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
       } else {
+        modeLabel = 'Simple Interest';
         interest = P * monthlyRate * (days / 30);
       }
 
-      const net = Math.max(0, P + interest - paid);
-      return { isEmi: false, days, interest, paid, net };
+      const net = Math.max(0, P + interest - manualPaid);
+      return {
+        isScheduleMode: false,
+        modeLabel,
+        days,
+        interest,
+        paid: manualPaid,
+        net
+      };
     }
 
     function renderInterestView() {
@@ -1279,12 +1484,12 @@
         if (l.type === 'LENT') lentNet += c.net; else borNet += c.net;
         const rateLabel = l.rateType === 'RUPEE' ? `Rs. ${l.rate}/100/m` : `${l.rate}% p.a.`;
 
-        const schedCol = c.isEmi
-          ? `<b>${c.remEmis} / ${c.tenure} EMIs left</b><br><small style="color:var(--amber)">Next Due: ${c.nextDueDate}</small>`
-          : `${l.startDate}<br><small style="color:var(--muted)">${c.days} days</small>`;
+        const schedCol = c.isScheduleMode
+          ? `<b>${c.paidEmis} Paid | ${c.remEmis} Left</b><br><small style="color:var(--amber)">Next Due: ${c.nextDueDate}</small>`
+          : `${l.startDate} (${c.days}d)<br><small style="color:var(--primary)">${c.modeLabel}</small>`;
 
-        const intOrEmiCol = c.isEmi
-          ? `<span style="font-weight:700;color:var(--primary)">EMI: ${fmt(c.emi)}</span><br><small style="color:var(--muted)">Total Int: ${fmt(c.interest)}</small>`
+        const intOrEmiCol = c.isScheduleMode
+          ? `<span style="font-weight:700;color:var(--primary)">${c.installmentLabel === 'Annual Installment' ? 'Yearly' : 'EMI'}: ${fmt(c.emi)}</span><br><small style="color:var(--muted)">Total Int: ${fmt(c.interest)}</small>`
           : `<span style="font-weight:700;color:var(--primary)">${fmt(c.interest)}</span>`;
 
         return `
@@ -1292,7 +1497,7 @@
             <td>
               <b>${l.person}</b><br>
               <span class="badge ${l.type === 'LENT' ? 'b-green' : 'b-red'}">${l.type === 'LENT' ? 'LENT' : 'BORROWED'}</span>
-              ${c.isEmi ? `<span class="badge b-blue">EMI</span>` : ''}
+              <span class="badge b-blue">${c.modeLabel}</span>
             </td>
             <td>${fmt(l.principal)}<br><small style="color:var(--muted)">${rateLabel}</small></td>
             <td>${schedCol}</td>
@@ -1317,24 +1522,34 @@
     }
 
     function toggleLoanModeFields() {
-      const isEmi = document.getElementById('lnCompound').value === 'EMI';
-      document.getElementById('emiTenureWrap').style.display = isEmi ? 'block' : 'none';
-      document.getElementById('emiExtraFields').style.display = isEmi ? 'grid' : 'none';
+      const mode = document.getElementById('lnCompound').value;
+      const isSched = mode === 'EMI' || mode === 'ANNUAL_PAY';
+      document.getElementById('emiTenureWrap').style.display = isSched ? 'block' : 'none';
+      document.getElementById('emiExtraFields').style.display = isSched ? 'grid' : 'none';
+      document.getElementById('lnTenureLabel').textContent = mode === 'ANNUAL_PAY' ? 'Total Tenure (Years)' : 'Total Tenure (Months)';
+      document.getElementById('lnDueDayLabel').textContent = mode === 'ANNUAL_PAY' ? 'Annual Payment Day (1–28)' : 'Monthly EMI Due Day (1–28)';
       previewEmiCalc();
     }
 
     function previewEmiCalc() {
-      const isEmi = document.getElementById('lnCompound').value === 'EMI';
+      const mode = document.getElementById('lnCompound').value;
+      const isSched = mode === 'EMI' || mode === 'ANNUAL_PAY';
       const box = document.getElementById('emiPreviewBox');
-      if (!isEmi) { box.style.display = 'none'; return; }
+      if (!isSched) { box.style.display = 'none'; return; }
       box.style.display = 'block';
-      const P = Number(document.getElementById('lnPrincipal').value || 0);
-      const rate = Number(document.getElementById('lnRate').value || 0);
-      const rType = document.getElementById('lnRateType').value;
-      const n = Math.max(1, Number(document.getElementById('lnTenure').value || 12));
-      const r = rType === 'RUPEE' ? (rate / 100) : (rate / 1200);
-      const emi = r > 0 ? (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : (P / n);
-      box.textContent = `Calculated Monthly EMI: ${fmt(emi)} | Total Payable over ${n} months: ${fmt(emi * n)} (Interest: ${fmt(Math.max(0, emi * n - P))})`;
+      const tempLoan = {
+        principal: Number(document.getElementById('lnPrincipal').value || 0),
+        rate: Number(document.getElementById('lnRate').value || 0),
+        rateType: document.getElementById('lnRateType').value,
+        compound: mode,
+        startDate: document.getElementById('lnDate').value || new Date().toISOString().slice(0, 10),
+        tenure: Number(document.getElementById('lnTenure').value || (mode === 'ANNUAL_PAY' ? 5 : 60)),
+        dueDay: Number(document.getElementById('lnDueDay').value || 5),
+        customEmi: Number(document.getElementById('lnCustomEmi').value || 0),
+        repayments: []
+      };
+      const c = calcLoanMetrics(tempLoan);
+      box.innerHTML = `${c.installmentLabel}: <b>${fmt(c.emi)}</b> | Auto-Paid From Start Date Till Today: <b>${c.autoScheduledPaid} of ${c.tenure}</b> (${c.remEmis} Remaining) | Remaining Principal: <b>${fmt(c.net)}</b>`;
     }
 
     function openLoanModal(editId) {
@@ -1410,9 +1625,9 @@
       const c = calcLoanMetrics(l);
       document.getElementById('ppLoanId').value = id;
       document.getElementById('ppTitle').textContent = `Record Payment - ${l.person}`;
-      document.getElementById('ppAmt').value = c.isEmi ? Math.round(c.emi) : '';
+      document.getElementById('ppAmt').value = c.isScheduleMode ? Math.round(c.emi) : '';
       document.getElementById('ppDate').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('ppNote').value = c.isEmi ? `EMI #${c.paidEmis + 1}` : '';
+      document.getElementById('ppNote').value = c.isScheduleMode ? `Extra Installment` : '';
       document.getElementById('partPayModal').style.display = 'flex';
     }
 
