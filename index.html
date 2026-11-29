@@ -1186,10 +1186,25 @@
 
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    if (db.pin && db.pin.length === 4) {
-      document.getElementById('pinOverlay').style.display = 'flex';
-    }
-    renderAll();
+    if (!db.firebaseUrl) db.firebaseUrl = 'YOUR_FIREBASE_URL_HERE';
+if (!db.pin) db.pin = '4170';
+if (db.pin && db.pin.length === 4) {
+  document.getElementById('pinOverlay').style.display = 'flex';
+}
+renderAll();
+if (db.firebaseUrl) {
+  fetch(db.firebaseUrl.replace(/\/$/, '') + '/chitLedgerData.json')
+    .then(r => r.json())
+    .then(data => {
+      if (data && data.chits) {
+        db = data;
+        if (!db.assets) db.assets = [];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        renderAll();
+      }
+    }).catch(() => {});
+}
+
   </script>
 </body>
 </html>
