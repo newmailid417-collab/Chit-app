@@ -34,7 +34,7 @@
       background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3);
       border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    .container { max-width: 1020px; margin: 0 auto; padding: 12px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 12px; }
     .main-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
     .nav-btn {
       padding: 9px 4px; border: 1px solid var(--border); background: var(--card);
@@ -63,7 +63,7 @@
     .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media(min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
     label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 8px 9px; border: 1px solid var(--border); border-radius: 8px;
       font-size: 13px; background: #fff; color: var(--text);
     }
@@ -73,10 +73,11 @@
     }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-green { background: var(--green); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
     .btn-sm { padding: 4px 8px; font-size: 11px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f8fafc; font-size: 10px; text-transform: uppercase; color: var(--muted); }
     .badge { padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; display: inline-block; }
     .b-green { background: var(--green-bg); color: var(--green); }
@@ -87,7 +88,7 @@
       display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
       align-items: center; justify-content: center; padding: 12px; z-index: 50;
     }
-    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; }
     .modal h3 { margin: 0 0 10px; font-size: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     #pinOverlay {
@@ -95,12 +96,15 @@
       z-index: 100; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
     }
     .receipt-box {
-      border: 2px solid #1e3a8a; border-radius: 10px; padding: 14px; background: #fff;
+      border: 2px solid #1e3a8a; border-radius: 10px; padding: 15px; background: #fff;
     }
     .receipt-hdr {
       background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff;
       padding: 10px 12px; border-radius: 7px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center;
+    }
+    .bond-box {
+      border: 2px solid #0f172a; border-radius: 8px; padding: 16px; background: #fff; line-height: 1.5; font-size: 12.5px;
     }
     @media print {
       body * { visibility: hidden; }
@@ -113,7 +117,7 @@
 <body>
   <div id="pinOverlay">
     <h2 style="margin:0 0 8px;">Enter 4-Digit PIN</h2>
-    <p style="color:#94a3b8;font-size:13px;margin:0 0 14px;">Personal Finance & Chit Manager</p>
+    <p style="color:#94a3b8;font-size:13px;margin:0 0 14px;">Chit Fund, Interest & Assets Manager</p>
     <input type="password" id="pinInput" maxlength="4" inputmode="numeric"
       style="width:160px;text-align:center;font-size:24px;letter-spacing:8px;margin-bottom:12px;"
       oninput="checkPinUnlock()">
@@ -140,12 +144,13 @@
     <!-- SECTION 1: CHIT FUNDS -->
     <div id="sec-chit">
       <div class="card" style="padding:10px 13px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:6px;flex:1;">
-            <select id="chitSelect" onchange="switchChit(this.value)" style="max-width:240px;font-weight:700;"></select>
-            <button class="btn btn-sm btn-outline" onclick="openNewChitModal()">+ New Chit</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap;">
+            <select id="chitSelect" onchange="switchChit(this.value)" style="max-width:230px;font-weight:700;"></select>
+            <button class="btn btn-sm" onclick="openNewChitModal()">+ New Chit</button>
+            <button class="btn btn-sm btn-outline" onclick="openEditScheduleModal()">Edit Term Amounts</button>
           </div>
-          <button class="btn btn-sm btn-outline" onclick="openMembersModal()">Edit Names</button>
+          <button class="btn btn-sm btn-outline" onclick="openMembersModal()">Edit Members</button>
         </div>
       </div>
 
@@ -242,10 +247,10 @@
                 <th>Member</th>
                 <th>Chit Term</th>
                 <th>Payout Taken</th>
-                <th>Total Paid</th>
-                <th>Total Due</th>
-                <th>Pending</th>
-                <th>Individual PDF</th>
+                <th>Paid Till Date</th>
+                <th>Remaining Payable</th>
+                <th>Rem. Terms</th>
+                <th>PDF</th>
               </tr>
             </thead>
             <tbody id="memberSummaryTable"></tbody>
@@ -254,7 +259,7 @@
       </div>
 
       <div class="card">
-        <h2>Pending Dues Alert (Current & Past Terms)</h2>
+        <h2>Pending Dues Alert (Up to Selected Term)</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -272,7 +277,7 @@
       </div>
 
       <div class="card">
-        <h2>Complete 11-Term Schedule & Winners</h2>
+        <h2>Complete Term Schedule & Winners</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -280,7 +285,7 @@
                 <th>Term</th>
                 <th>Date</th>
                 <th>Non-Prized</th>
-                <th>Post-Chit</th>
+                <th>Past Winner</th>
                 <th>Chit Value</th>
                 <th>Winner</th>
                 <th>Payout</th>
@@ -318,14 +323,41 @@
     </div>
   </div>
 
-  <!-- Receipt & Individual Statement Modal (Printable PDF) -->
+  <!-- Printable Document Modal (Receipt / Statement / Winner Bond) -->
   <div class="modal-bg" id="docModal">
-    <div class="modal" style="max-width:620px;">
+    <div class="modal" style="max-width:680px;">
       <div id="printArea"></div>
       <div class="modal-actions no-print">
         <button class="btn btn-outline" onclick="closeModal('docModal')">Close</button>
         <button class="btn btn-green" onclick="shareDocText()">Share Text</button>
         <button class="btn" onclick="window.print()">Save / Print PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bond Setup Modal (Enter Guarantor & Custom T&C before Generating Bond) -->
+  <div class="modal-bg" id="bondSetupModal">
+    <div class="modal">
+      <h3>Generate Chit Winner Bond / Agreement</h3>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>Prized Member Address / ID</label><input type="text" id="bdAddr" placeholder="Address / Aadhaar / Mobile"></div>
+        <div><label>Organizer / Foreman Name</label><input type="text" id="bdOrg" placeholder="Foreman / Organizer Name"></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>Surety / Guarantor 1 Name & Phone</label><input type="text" id="bdSur1" placeholder="Guarantor 1 Name & Phone"></div>
+        <div><label>Surety / Guarantor 2 Name & Phone</label><input type="text" id="bdSur2" placeholder="Guarantor 2 Name & Phone"></div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label>Security / Collateral Details (Cheque No. / Promissory Note / Land Doc)</label>
+        <input type="text" id="bdSec" placeholder="e.g., Blank Signed Cheque No. 123456 (SBI) & Demand Promissory Note">
+      </div>
+      <div>
+        <label>Terms & Conditions (Editable)</label>
+        <textarea id="bdTerms" rows="5"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('bondSetupModal')">Cancel</button>
+        <button class="btn btn-amber" onclick="renderWinnerBondDoc()">Preview & Print Bond PDF</button>
       </div>
     </div>
   </div>
@@ -342,22 +374,74 @@
     </div>
   </div>
 
-  <!-- New Chit Modal -->
+  <!-- Custom New Chit Modal (Decide No. of Members & Term-by-Term Amounts) -->
   <div class="modal-bg" id="newChitModal">
-    <div class="modal">
-      <h3>Create Another Chit Group</h3>
-      <div style="margin-bottom:8px;"><label>Chit Name</label><input type="text" id="ncName" placeholder="e.g., 5 Lakh Chit - Group 2"></div>
+    <div class="modal" style="max-width:660px;">
+      <h3>Create Custom Chit Group</h3>
       <div class="grid-2" style="margin-bottom:8px;">
-        <div><label>Total Members / Terms</label><input type="number" id="ncCount" value="10"></div>
-        <div><label>Chit Value (Rs.)</label><input type="number" id="ncValue" value="500000"></div>
+        <div><label>Chit Group Name</label><input type="text" id="ncName" placeholder="e.g., 10 Lakh Chit (12 Members)"></div>
+        <div>
+          <label>Number of Chit Members / Terms</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" id="ncCount" value="10" min="2" max="60">
+            <button class="btn btn-sm btn-outline" type="button" onclick="buildNewChitRows()">Set Rows</button>
+          </div>
+        </div>
       </div>
-      <div class="grid-2">
-        <div><label>Default Regular Due (Rs.)</label><input type="number" id="ncReg" value="50000"></div>
-        <div><label>Post-Chit Due (Rs.)</label><input type="number" id="ncPost" value="55000"></div>
+      <div class="grid-4" style="margin-bottom:8px;">
+        <div><label>Start Date (YYYY-MM)</label><input type="month" id="ncStart" value="2026-12"></div>
+        <div><label>Interval (Months)</label><input type="number" id="ncStep" value="1" min="1"></div>
+        <div><label>Default Non-Prized (Rs.)</label><input type="number" id="ncReg" value="50000"></div>
+        <div><label>Default Past Winner (Rs.)</label><input type="number" id="ncPost" value="60000"></div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <button class="btn btn-sm btn-outline" type="button" onclick="buildNewChitRows()">Apply Defaults to All Term Rows Below</button>
+      </div>
+      <div class="table-wrap" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>Date / Month</th>
+              <th>Non-Prized Amt (Rs.)</th>
+              <th>Past Winner Amt (Rs.)</th>
+              <th>Chit Value (Rs.)</th>
+            </tr>
+          </thead>
+          <tbody id="ncRowsBody"></tbody>
+        </table>
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeModal('newChitModal')">Cancel</button>
-        <button class="btn" onclick="createNewChit()">Create Chit</button>
+        <button class="btn" onclick="createNewChit()">Create Chit Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Existing Chit Term-by-Term Schedule Modal -->
+  <div class="modal-bg" id="editSchedModal">
+    <div class="modal" style="max-width:660px;">
+      <h3>Edit Term-by-Term Amounts & Dates</h3>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:0;">
+        Customize the Non-Prized amount, Past Winner amount, and Chit Value for each individual term.
+      </p>
+      <div class="table-wrap" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>Date / Label</th>
+              <th>Non-Prized (Rs.)</th>
+              <th>Past Winner (Rs.)</th>
+              <th>Chit Value (Rs.)</th>
+            </tr>
+          </thead>
+          <tbody id="editSchedBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('editSchedModal')">Cancel</button>
+        <button class="btn" onclick="saveEditedSchedule()">Save Schedule Changes</button>
       </div>
     </div>
   </div>
@@ -446,7 +530,7 @@
     <div class="modal">
       <h3>Backup & Multi-Device Sync</h3>
       <p style="font-size:12px;color:var(--muted);margin-top:0;">
-        Your Firebase Realtime Database URL is preserved automatically. Use Download Backup anytime for an offline file.
+        Connected to your Firebase Realtime Database for live cross-device sync. Download a backup file anytime for offline safety.
       </p>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
         <button class="btn btn-green" style="flex:1;" onclick="exportBackup()">Download Backup</button>
@@ -456,7 +540,7 @@
       </div>
       <div style="border-top:1px solid var(--border);padding-top:10px;">
         <label>Firebase Realtime DB URL (Auto-Sync)</label>
-        <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+        <input type="text" id="fbUrlInput" placeholder="https://chit-ledger-3cab5-default-rtdb.firebaseio.com">
         <div style="display:flex;gap:8px;margin-top:8px;">
           <button class="btn btn-sm" onclick="saveFirebaseUrl()">Connect & Sync</button>
           <button class="btn btn-sm btn-outline" onclick="pullFromFirebase()">Pull Cloud Data</button>
@@ -470,6 +554,8 @@
 
   <script>
     const STORAGE_KEY = 'chit_interest_ledger_v2';
+    const DEFAULT_FB_URL = 'https://chit-ledger-3cab5-default-rtdb.firebaseio.com';
+    const DEFAULT_PIN = '4170';
 
     function defaultChit() {
       const rows = [
@@ -495,14 +581,16 @@
     let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
       activeChitId: 'chit_1',
       selectedTerm: 1,
-      pin: '',
-      firebaseUrl: '',
+      pin: DEFAULT_PIN,
+      firebaseUrl: DEFAULT_FB_URL,
       chits: [defaultChit()],
       loans: [],
       assets: []
     };
     if (!db.assets) db.assets = [];
     if (!db.loans) db.loans = [];
+    if (!db.firebaseUrl) db.firebaseUrl = DEFAULT_FB_URL;
+    if (!db.pin) db.pin = DEFAULT_PIN;
 
     const fmt = n => 'Rs. ' + Math.round(Number(n || 0)).toLocaleString('en-IN');
     let lastShareSummary = '';
@@ -536,6 +624,35 @@
 
     function getDue(chit, memberId, term) {
       return getPriorWin(chit, memberId, term.termNo) ? term.postChitDue : term.regularDue;
+    }
+
+    // HELPER: Calculate member's overall paid till date, remaining balance & remaining tenure
+    function getMemberStats(chit, mid) {
+      let totalDueAllTerms = 0;
+      let totalPaidTillDate = 0;
+      let paidTermsCount = 0;
+      let remainingTermsCount = 0;
+
+      chit.terms.forEach(t => {
+        const due = getDue(chit, mid, t);
+        const paid = Number((chit.payments[t.termNo + '_' + mid] || {}).amount || 0);
+        totalDueAllTerms += due;
+        totalPaidTillDate += paid;
+        if (due === 0 || paid >= due) paidTermsCount++;
+        else remainingTermsCount++;
+      });
+
+      const remainingBalance = Math.max(0, totalDueAllTerms - totalPaidTillDate);
+      const winTerm = chit.terms.find(t => t.winnerId === mid);
+      return {
+        totalDueAllTerms,
+        totalPaidTillDate,
+        remainingBalance,
+        paidTermsCount,
+        remainingTermsCount,
+        totalTerms: chit.terms.length,
+        winTerm
+      };
     }
 
     function renderAll() {
@@ -602,7 +719,10 @@
         </div>
         <div style="margin-top:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
           <small style="color:var(--muted)">Non-prized: <b>${fmt(t.regularDue)}</b> | Past winners: <b>${fmt(t.postChitDue)}</b></small>
-          <button class="btn btn-sm" onclick="saveWinner()">Save Winner</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${t.winnerId ? `<button class="btn btn-sm btn-amber" onclick="openBondSetupModal()">Generate Bond</button>` : ''}
+            <button class="btn btn-sm" onclick="saveWinner()">Save Winner</button>
+          </div>
         </div>
       `;
 
@@ -630,7 +750,7 @@
             <td>${pay.date ? pay.date + ' - ' + pay.mode : '-'}</td>
             <td style="white-space:nowrap;">
               <button class="btn btn-sm btn-outline" onclick="openPayModal('${m.id}', ${due})">${pay.amount > 0 ? 'Edit' : 'Pay'}</button>
-              ${pay.amount > 0 ? `<button class="btn btn-sm btn-green" onclick="openReceiptDoc('${m.id}', ${t.termNo})">Receipt</button>` : ''}
+              <button class="btn btn-sm btn-green" onclick="openReceiptDoc('${m.id}', ${t.termNo})">Receipt</button>
               <button class="btn btn-sm btn-outline" onclick="openMemberStatementDoc('${m.id}')">PDF</button>
             </td>
           </tr>
@@ -641,41 +761,146 @@
       document.getElementById('termPayTotals').textContent = `Paid: ${fmt(tPaid)} / ${fmt(tDue)}`;
     }
 
-    // INDIVIDUAL PAYMENT RECEIPT PDF
+    // UPGRADED INDIVIDUAL PAYMENT RECEIPT WITH PAID TILL DATE & REMAINING TENURE
     function openReceiptDoc(mid, termNo) {
       const chit = activeChit();
       const m = chit.members.find(x => x.id === mid);
       const t = chit.terms.find(x => x.termNo === termNo);
       const due = getDue(chit, mid, t);
       const pay = chit.payments[termNo + '_' + mid] || { amount: 0, date: new Date().toISOString().slice(0,10), mode: 'UPI', note: '' };
-      const bal = Math.max(0, due - Number(pay.amount || 0));
-      const rcptNo = `RCT-T${termNo}-${mid}-${(pay.date || '').replace(/-/g,'')}`;
+      const termBal = Math.max(0, due - Number(pay.amount || 0));
+      const stats = getMemberStats(chit, mid);
+      const rcptNo = `RCT-T${termNo}-${mid}-${(pay.date || new Date().toISOString().slice(0,10)).replace(/-/g,'')}`;
 
-      lastShareSummary = `CHIT PAYMENT RECEIPT (${rcptNo})\nChit: ${chit.name}\nMember: ${m.name}\nTerm: T${termNo} (${t.date})\nInstallment Due: ${fmt(due)}\nAmount Paid: ${fmt(pay.amount)}\nBalance: ${fmt(bal)}\nDate & Mode: ${pay.date} (${pay.mode})`;
+      const futureTerms = chit.terms.filter(x => x.termNo > termNo);
+      const nextTermText = futureTerms.length > 0
+        ? `T${futureTerms[0].termNo} (${futureTerms[0].date}) - ${fmt(getDue(chit, mid, futureTerms[0]))}`
+        : 'Final Term Completed';
+
+      lastShareSummary = `CHIT PAYMENT RECEIPT (${rcptNo})\nChit: ${chit.name}\nMember: ${m.name}\nTerm: T${termNo} (${t.date})\nThis Term Paid: ${fmt(pay.amount)} / ${fmt(due)}\nTotal Paid Till Date: ${fmt(stats.totalPaidTillDate)}\nTotal Chit Obligation: ${fmt(stats.totalDueAllTerms)}\nRemaining Balance Payable: ${fmt(stats.remainingBalance)}\nRemaining Tenure: ${stats.remainingTermsCount} of ${stats.totalTerms} terms left`;
 
       document.getElementById('printArea').innerHTML = `
         <div class="receipt-box">
           <div class="receipt-hdr">
             <div>
-              <strong style="font-size:15px;">CHIT INSTALLMENT RECEIPT</strong><br>
+              <strong style="font-size:15px;">CHIT INSTALLMENT PAYMENT RECEIPT</strong><br>
               <small>${chit.name}</small>
             </div>
             <div style="text-align:right;font-size:11px;">
               Receipt #: <b>${rcptNo}</b><br>
-              Date: <b>${pay.date || '-'}</b>
+              Date: <b>${pay.date || new Date().toLocaleDateString('en-IN')}</b>
             </div>
           </div>
-          <table style="width:100%;margin-bottom:10px;">
-            <tr><td><b>Member Name</b></td><td>${m.name}</td></tr>
-            <tr><td><b>Term / Month</b></td><td>Term ${termNo} (${t.date})</td></tr>
-            <tr><td><b>Installment Due</b></td><td>${fmt(due)}</td></tr>
-            <tr><td><b>Amount Received</b></td><td style="color:#15803d;font-weight:800;font-size:15px;">${fmt(pay.amount)}</td></tr>
-            <tr><td><b>Pending for Term</b></td><td>${fmt(bal)}</td></tr>
-            <tr><td><b>Payment Mode</b></td><td>${pay.mode} ${pay.note ? '(' + pay.note + ')' : ''}</td></tr>
+
+          <table style="width:100%;margin-bottom:12px;">
+            <tr><td><b>Member Name</b></td><td><b>${m.name}</b> ${m.phone ? '(' + m.phone + ')' : ''}</td></tr>
+            <tr><td><b>Member Chit Status</b></td><td>${stats.winTerm ? 'Prized Member (Won T' + stats.winTerm.termNo + ' - ' + fmt(stats.winTerm.payoutAmount) + ')' : 'Non-Prized Member'}</td></tr>
+            <tr><td><b>Current Term / Month</b></td><td>Term ${termNo} (${t.date})</td></tr>
+            <tr><td><b>Current Term Due</b></td><td>${fmt(due)}</td></tr>
+            <tr><td><b>Amount Received Now</b></td><td style="color:#15803d;font-weight:800;font-size:15px;">${fmt(pay.amount)}</td></tr>
+            <tr><td><b>Balance for This Term</b></td><td>${fmt(termBal)}</td></tr>
+            <tr><td><b>Payment Mode & Ref</b></td><td>${pay.mode} ${pay.note ? '- ' + pay.note : ''}</td></tr>
           </table>
+
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;">
+            <strong style="font-size:12px;color:#1e3a8a;display:block;margin-bottom:6px;">OVERALL ACCOUNT & REMAINING TENURE SUMMARY</strong>
+            <table style="width:100%;">
+              <tr><td><b>Total Paid Till Date (All Terms)</b></td><td style="color:#15803d;font-weight:800;">${fmt(stats.totalPaidTillDate)}</td></tr>
+              <tr><td><b>Total Chit Payable (Full Tenure)</b></td><td>${fmt(stats.totalDueAllTerms)}</td></tr>
+              <tr><td><b>Remaining Balance Payable</b></td><td style="color:#b91c1c;font-weight:800;">${fmt(stats.remainingBalance)}</td></tr>
+              <tr><td><b>Remaining Tenure</b></td><td><b>${stats.remainingTermsCount} Terms Left</b> (Completed ${stats.paidTermsCount} of ${stats.totalTerms} terms)</td></tr>
+              <tr><td><b>Next Scheduled Installment</b></td><td>${nextTermText}</td></tr>
+            </table>
+          </div>
+
           <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:16px;border-top:1px dashed #cbd5e1;padding-top:8px;">
-            <span>Generated on ${new Date().toLocaleDateString('en-IN')}</span>
-            <span>Authorized Signatory</span>
+            <span>Member Signature</span>
+            <span>Foreman / Authorized Signatory</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('docModal').style.display = 'flex';
+    }
+
+    // CHIT WINNER BOND / AGREEMENT GENERATOR
+    function openBondSetupModal() {
+      const chit = activeChit();
+      const t = chit.terms.find(x => x.termNo === db.selectedTerm);
+      if (!t || !t.winnerId) return alert('Select and save the term winner first.');
+      const m = chit.members.find(x => x.id === t.winnerId);
+      const stats = getMemberStats(chit, m.id);
+      const remTerms = chit.terms.filter(x => x.termNo > t.termNo);
+      const futurePayable = remTerms.reduce((sum, x) => sum + Number(x.postChitDue || 0), 0);
+
+      document.getElementById('bdTerms').value =
+`1. The Prized Subscriber acknowledges receipt of Rs. ${Number(t.payoutAmount).toLocaleString('en-IN')} towards Term ${t.termNo} (${t.date}) of "${chit.name}".
+2. Having prized the chit, the Subscriber agrees to pay the post-chit installment of Rs. ${Number(t.postChitDue).toLocaleString('en-IN')} per term (total future commitment: Rs. ${futurePayable.toLocaleString('en-IN')} across ${remTerms.length} remaining terms) on or before the 10th of every scheduled term month without fail.
+3. In case of default or delay in paying any future installment, the Foreman/Organizer is entitled to recover the entire remaining future liability in one lump sum along with 2% monthly default interest and legal expenses.
+4. The Sureties/Guarantors named below jointly and severally guarantee the prompt payment of all remaining installments until Term ${chit.terms.length} (${chit.terms[chit.terms.length - 1].date}) is fully settled.
+5. The security cheques / promissory note handed over shall be returned only upon full clearance of all ${chit.terms.length} terms.`;
+
+      document.getElementById('bondSetupModal').style.display = 'flex';
+    }
+
+    function renderWinnerBondDoc() {
+      const chit = activeChit();
+      const t = chit.terms.find(x => x.termNo === db.selectedTerm);
+      const m = chit.members.find(x => x.id === t.winnerId);
+      const stats = getMemberStats(chit, m.id);
+      const addr = document.getElementById('bdAddr').value.trim() || '__________________________';
+      const org = document.getElementById('bdOrg').value.trim() || 'Chit Organizer / Foreman';
+      const sur1 = document.getElementById('bdSur1').value.trim() || '__________________________';
+      const sur2 = document.getElementById('bdSur2').value.trim() || '__________________________';
+      const sec = document.getElementById('bdSec').value.trim() || 'Demand Promissory Note & Post-Dated Security Cheques';
+      const termsLines = document.getElementById('bdTerms').value.split('\n').filter(Boolean);
+
+      const remTerms = chit.terms.filter(x => x.termNo > t.termNo);
+      const futureScheduleRows = remTerms.map(rt => `
+        <tr>
+          <td>Term ${rt.termNo}</td>
+          <td>${rt.date}</td>
+          <td>${fmt(rt.postChitDue)}</td>
+          <td>Post-Chit Installment</td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" style="text-align:center;">Final Term - No future installments pending</td></tr>`;
+
+      lastShareSummary = `CHIT PRIZE REPAYMENT BOND\nChit: ${chit.name}\nPrized Member: ${m.name}\nTerm Won: T${t.termNo} (${t.date})\nPayout Received: ${fmt(t.payoutAmount)}\nRemaining Terms: ${remTerms.length}\nRemaining Balance Payable: ${fmt(stats.remainingBalance)}`;
+
+      closeModal('bondSetupModal');
+      document.getElementById('printArea').innerHTML = `
+        <div class="bond-box">
+          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;">
+            <strong style="font-size:16px;letter-spacing:0.5px;">CHIT PRIZE RECEIPT & SURETY REPAYMENT BOND</strong><br>
+            <span style="font-size:12px;color:#475569;">Group: <b>${chit.name}</b> | Date: <b>${t.winDate || new Date().toLocaleDateString('en-IN')}</b></span>
+          </div>
+
+          <table style="width:100%;margin-bottom:10px;">
+            <tr><td style="width:36%;"><b>Prized Subscriber Name</b></td><td><b>${m.name}</b> ${m.phone ? '(' + m.phone + ')' : ''}</td></tr>
+            <tr><td><b>Subscriber Address / ID</b></td><td>${addr}</td></tr>
+            <tr><td><b>Foreman / Organizer</b></td><td>${org}</td></tr>
+            <tr><td><b>Prized Term & Chit Value</b></td><td>Term ${t.termNo} (${t.date}) — Chit Value: ${fmt(t.chitAmount)}</td></tr>
+            <tr><td><b>Net Payout Received</b></td><td style="font-weight:800;font-size:14px;color:#15803d;">${fmt(t.payoutAmount)}</td></tr>
+            <tr><td><b>Paid Till Date / Remaining</b></td><td>Paid: ${fmt(stats.totalPaidTillDate)} | <b>Remaining Liability: ${fmt(stats.remainingBalance)}</b></td></tr>
+            <tr><td><b>Surety / Guarantor 1</b></td><td>${sur1}</td></tr>
+            <tr><td><b>Surety / Guarantor 2</b></td><td>${sur2}</td></tr>
+            <tr><td><b>Security / Collateral</b></td><td>${sec}</td></tr>
+          </table>
+
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:6px;margin-bottom:10px;">
+            <strong style="font-size:12px;display:block;margin-bottom:4px;">TERMS & CONDITIONS OF REPAYMENT:</strong>
+            ${termsLines.map(line => `<div style="font-size:11.5px;margin-bottom:4px;">${line}</div>`).join('')}
+          </div>
+
+          <strong style="font-size:11.5px;">Future Repayment Schedule (${remTerms.length} Remaining Terms):</strong>
+          <table style="margin-top:4px;margin-bottom:16px;">
+            <thead><tr><th>Term</th><th>Due Month</th><th>Installment Amount</th><th>Category</th></tr></thead>
+            <tbody>${futureScheduleRows}</tbody>
+          </table>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;text-align:center;font-size:11px;">
+            <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Prized Subscriber</b><br>(${m.name})</div>
+            <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Surety / Guarantor 1</b><br>Signature & Date</div>
+            <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Foreman / Witness</b><br>Signature & Seal</div>
           </div>
         </div>
       `;
@@ -686,14 +911,11 @@
     function openMemberStatementDoc(mid) {
       const chit = activeChit();
       const m = chit.members.find(x => x.id === mid);
-      const winTerm = chit.terms.find(t => t.winnerId === mid);
-      let totalDue = 0, totalPaid = 0;
+      const stats = getMemberStats(chit, mid);
 
       const rowsHtml = chit.terms.map(t => {
         const due = getDue(chit, mid, t);
         const pay = chit.payments[t.termNo + '_' + mid] || { amount: 0, date: '-', mode: '-' };
-        totalDue += due;
-        totalPaid += Number(pay.amount || 0);
         const bal = due - Number(pay.amount || 0);
         return `
           <tr>
@@ -706,7 +928,7 @@
         `;
       }).join('');
 
-      lastShareSummary = `MEMBER CHIT STATEMENT - ${m.name}\nChit: ${chit.name}\nChit Taken: ${winTerm ? 'Term ' + winTerm.termNo + ' (' + fmt(winTerm.payoutAmount) + ')' : 'Not Yet'}\nTotal Paid: ${fmt(totalPaid)}\nTotal Due: ${fmt(totalDue)}\nPending Balance: ${fmt(totalDue - totalPaid)}`;
+      lastShareSummary = `MEMBER CHIT STATEMENT - ${m.name}\nChit: ${chit.name}\nPaid Till Date: ${fmt(stats.totalPaidTillDate)}\nRemaining Payable: ${fmt(stats.remainingBalance)}\nRemaining Tenure: ${stats.remainingTermsCount} of ${stats.totalTerms} terms`;
 
       document.getElementById('printArea').innerHTML = `
         <div class="receipt-box">
@@ -721,9 +943,11 @@
           </div>
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;background:#f8fafc;padding:8px;border-radius:8px;font-size:12px;">
             <div>Member: <b>${m.name}</b></div>
-            <div>Chit Taken: <b>${winTerm ? 'T' + winTerm.termNo + ' (' + fmt(winTerm.payoutAmount) + ')' : 'Pending'}</b></div>
-            <div>Total Paid: <b style="color:#15803d;">${fmt(totalPaid)}</b></div>
-            <div>Total Pending: <b style="color:#b91c1c;">${fmt(totalDue - totalPaid)}</b></div>
+            <div>Chit Taken: <b>${stats.winTerm ? 'T' + stats.winTerm.termNo + ' (' + fmt(stats.winTerm.payoutAmount) + ')' : 'Pending'}</b></div>
+            <div>Paid Till Date: <b style="color:#15803d;">${fmt(stats.totalPaidTillDate)}</b></div>
+            <div>Remaining Payable: <b style="color:#b91c1c;">${fmt(stats.remainingBalance)}</b></div>
+            <div>Remaining Tenure: <b>${stats.remainingTermsCount} of ${stats.totalTerms} terms</b></div>
+            <div>Total Commitment: <b>${fmt(stats.totalDueAllTerms)}</b></div>
           </div>
           <table>
             <thead>
@@ -783,7 +1007,7 @@
         navigator.share({ title: 'Statement', text: lastShareSummary }).catch(() => {});
       } else {
         navigator.clipboard.writeText(lastShareSummary);
-        alert('Statement summary copied! Paste it into WhatsApp or SMS.');
+        alert('Summary copied! Paste it into WhatsApp or SMS.');
       }
     }
 
@@ -849,28 +1073,94 @@
       renderAll();
     }
 
-    function openNewChitModal() { document.getElementById('newChitModal').style.display = 'flex'; }
+    // CUSTOM NEW CHIT WITH TERM-BY-TERM NON-PRIZED & PAST WINNER AMOUNTS
+    function openNewChitModal() {
+      buildNewChitRows();
+      document.getElementById('newChitModal').style.display = 'flex';
+    }
+
+    function buildNewChitRows() {
+      const count = Math.max(2, Math.min(60, Number(document.getElementById('ncCount').value || 10)));
+      const reg = Number(document.getElementById('ncReg').value || 50000);
+      const post = Number(document.getElementById('ncPost').value || 60000);
+      const step = Math.max(1, Number(document.getElementById('ncStep').value || 1));
+      const startVal = document.getElementById('ncStart').value || '2026-12';
+      const [sy, sm] = startVal.split('-').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const defaultVal = reg * count;
+
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const totalM = (sm - 1) + i * step;
+        const y = sy + Math.floor(totalM / 12);
+        const m = totalM % 12;
+        const label = `${months[m]}-${String(y).slice(-2)}`;
+        html += `
+          <tr>
+            <td><b>T${i + 1}</b></td>
+            <td><input type="text" id="nc_dt_${i}" value="${label}" style="padding:5px;"></td>
+            <td><input type="number" id="nc_reg_${i}" value="${reg}" style="padding:5px;"></td>
+            <td><input type="number" id="nc_post_${i}" value="${post}" style="padding:5px;"></td>
+            <td><input type="number" id="nc_val_${i}" value="${defaultVal}" style="padding:5px;"></td>
+          </tr>
+        `;
+      }
+      document.getElementById('ncRowsBody').innerHTML = html;
+    }
 
     function createNewChit() {
-      const name = document.getElementById('ncName').value.trim() || 'New Chit Group';
-      const count = Math.max(2, Number(document.getElementById('ncCount').value || 10));
-      const val = Number(document.getElementById('ncValue').value || 500000);
-      const reg = Number(document.getElementById('ncReg').value || 50000);
-      const post = Number(document.getElementById('ncPost').value || 55000);
+      const name = document.getElementById('ncName').value.trim() || 'Custom Chit Group';
+      const count = Math.max(2, Math.min(60, Number(document.getElementById('ncCount').value || 10)));
+      const terms = [];
+      for (let i = 0; i < count; i++) {
+        const dt = (document.getElementById('nc_dt_' + i) || {}).value || ('Term ' + (i + 1));
+        const reg = Number((document.getElementById('nc_reg_' + i) || {}).value || 0);
+        const post = Number((document.getElementById('nc_post_' + i) || {}).value || 0);
+        const val = Number((document.getElementById('nc_val_' + i) || {}).value || (reg * count));
+        terms.push({
+          termNo: i + 1, date: dt, regularDue: reg, postChitDue: post, chitAmount: val,
+          winnerId: '', payoutAmount: val, winDate: '', notes: ''
+        });
+      }
       const id = 'chit_' + Date.now();
       db.chits.push({
         id, name,
         members: Array.from({length: count}, (_, i) => ({ id: 'M' + (i + 1), name: 'Member ' + (i + 1), phone: '' })),
-        terms: Array.from({length: count}, (_, i) => ({
-          termNo: i + 1, date: 'Term ' + (i + 1), regularDue: reg, postChitDue: post, chitAmount: val,
-          winnerId: '', payoutAmount: val, winDate: '', notes: ''
-        })),
+        terms,
         payments: {}
       });
       db.activeChitId = id;
       db.selectedTerm = 1;
       persist();
       closeModal('newChitModal');
+      renderAll();
+    }
+
+    // EDIT EXISTING CHIT SCHEDULE AMOUNTS
+    function openEditScheduleModal() {
+      const chit = activeChit();
+      document.getElementById('editSchedBody').innerHTML = chit.terms.map((t, i) => `
+        <tr>
+          <td><b>T${t.termNo}</b></td>
+          <td><input type="text" id="ed_dt_${i}" value="${t.date}" style="padding:5px;"></td>
+          <td><input type="number" id="ed_reg_${i}" value="${t.regularDue}" style="padding:5px;"></td>
+          <td><input type="number" id="ed_post_${i}" value="${t.postChitDue}" style="padding:5px;"></td>
+          <td><input type="number" id="ed_val_${i}" value="${t.chitAmount}" style="padding:5px;"></td>
+        </tr>
+      `).join('');
+      document.getElementById('editSchedModal').style.display = 'flex';
+    }
+
+    function saveEditedSchedule() {
+      const chit = activeChit();
+      chit.terms.forEach((t, i) => {
+        t.date = document.getElementById('ed_dt_' + i).value.trim() || t.date;
+        t.regularDue = Number(document.getElementById('ed_reg_' + i).value || 0);
+        t.postChitDue = Number(document.getElementById('ed_post_' + i).value || 0);
+        t.chitAmount = Number(document.getElementById('ed_val_' + i).value || 0);
+      });
+      persist();
+      closeModal('editSchedModal');
       renderAll();
     }
 
@@ -1044,22 +1334,16 @@
       const mName = id => (chit.members.find(x => x.id === id) || {}).name || '-';
 
       document.getElementById('memberSummaryTable').innerHTML = chit.members.map(m => {
-        const win = chit.terms.find(t => t.winnerId === m.id);
-        let due = 0, paid = 0;
-        chit.terms.forEach(t => {
-          due += getDue(chit, m.id, t);
-          const p = chit.payments[t.termNo + '_' + m.id];
-          if (p) paid += Number(p.amount || 0);
-        });
+        const stats = getMemberStats(chit, m.id);
         return `
           <tr>
             <td><b>${m.name}</b></td>
-            <td>${win ? 'T' + win.termNo + ' (' + win.date + ')' : 'Pending'}</td>
-            <td>${win ? fmt(win.payoutAmount) : '-'}</td>
-            <td style="color:var(--green);font-weight:700">${fmt(paid)}</td>
-            <td>${fmt(due)}</td>
-            <td>${fmt(due - paid)}</td>
-            <td><button class="btn btn-sm btn-green" onclick="openMemberStatementDoc('${m.id}')">PDF Statement</button></td>
+            <td>${stats.winTerm ? 'T' + stats.winTerm.termNo + ' (' + stats.winTerm.date + ')' : 'Pending'}</td>
+            <td>${stats.winTerm ? fmt(stats.winTerm.payoutAmount) : '-'}</td>
+            <td style="color:var(--green);font-weight:700">${fmt(stats.totalPaidTillDate)}</td>
+            <td style="color:var(--red);font-weight:700">${fmt(stats.remainingBalance)}</td>
+            <td>${stats.remainingTermsCount} / ${stats.totalTerms}</td>
+            <td><button class="btn btn-sm btn-green" onclick="openMemberStatementDoc('${m.id}')">PDF</button></td>
           </tr>
         `;
       }).join('');
@@ -1132,7 +1416,7 @@
     }
 
     function openBackupModal() {
-      document.getElementById('fbUrlInput').value = db.firebaseUrl || '';
+      document.getElementById('fbUrlInput').value = db.firebaseUrl || DEFAULT_FB_URL;
       document.getElementById('backupModal').style.display = 'flex';
     }
 
@@ -1152,6 +1436,7 @@
         try {
           db = JSON.parse(ev.target.result);
           if (!db.assets) db.assets = [];
+          if (!db.firebaseUrl) db.firebaseUrl = DEFAULT_FB_URL;
           persist();
           renderAll();
           alert('Backup restored!');
@@ -1167,12 +1452,13 @@
     }
 
     function pullFromFirebase() {
-      if (!db.firebaseUrl) return alert('Enter your Firebase Realtime Database URL first.');
-      fetch(db.firebaseUrl.replace(/\/$/, '') + '/chitLedgerData.json')
+      const url = db.firebaseUrl || DEFAULT_FB_URL;
+      fetch(url.replace(/\/$/, '') + '/chitLedgerData.json')
         .then(r => r.json())
         .then(data => {
           if (data && data.chits) {
             db = data;
+            db.firebaseUrl = url;
             if (!db.assets) db.assets = [];
             localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
             renderAll();
@@ -1186,25 +1472,23 @@
 
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    if (!db.firebaseUrl) db.firebaseUrl = 'https://chit-ledger-3cab5-default-rtdb.firebaseio.com';
-if (!db.pin) db.pin = '4170';
-if (db.pin && db.pin.length === 4) {
-  document.getElementById('pinOverlay').style.display = 'flex';
-}
-renderAll();
-if (db.firebaseUrl) {
-  fetch(db.firebaseUrl.replace(/\/$/, '') + '/chitLedgerData.json')
-    .then(r => r.json())
-    .then(data => {
-      if (data && data.chits) {
-        db = data;
-        if (!db.assets) db.assets = [];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        renderAll();
-      }
-    }).catch(() => {});
-}
+    if (db.pin && db.pin.length === 4) {
+      document.getElementById('pinOverlay').style.display = 'flex';
+    }
+    renderAll();
 
+    // Auto-pull live cloud data on page open
+    fetch(DEFAULT_FB_URL + '/chitLedgerData.json')
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.chits) {
+          db = data;
+          db.firebaseUrl = DEFAULT_FB_URL;
+          if (!db.assets) db.assets = [];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          renderAll();
+        }
+      }).catch(() => {});
   </script>
 </body>
 </html>
