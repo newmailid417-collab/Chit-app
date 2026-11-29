@@ -152,7 +152,7 @@
     /* SINGLE-PAGE A4 PRINT ENGINE */
     @page {
       size: A4 portrait;
-      margin: 6mm;
+      margin: 5mm;
     }
     @media print {
       html, body {
@@ -162,15 +162,17 @@
         padding: 0 !important;
         background: #ffffff !important;
       }
-      header, .container, #pinOverlay, .no-print { display: none !important; }
-      .modal-bg {
+      header, .container, #pinOverlay, .no-print, .modal-bg:not(#docModal) {
+        display: none !important;
+      }
+      #docModal {
         display: block !important;
         position: static !important;
         background: none !important;
         padding: 0 !important;
         margin: 0 !important;
       }
-      .modal {
+      #docModal .modal {
         max-height: none !important;
         overflow: visible !important;
         box-shadow: none !important;
@@ -186,7 +188,7 @@
         background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
-        zoom: 0.78;
+        zoom: 0.72;
       }
       .pdf-card, .bond-box {
         page-break-inside: avoid;
@@ -422,7 +424,7 @@
     <div class="modal">
       <h3>Generate Single-Page Bilingual Chit Bond (తెలుగు & English)</h3>
       <div class="grid-2" style="margin-bottom:8px;">
-        <div><label>Prized Member Address / Aadhaar</label><input type="text" id="bdAddr" placeholder="Address / Aadhaar / Mobile"></div>
+        <div><label>Prized Member Address / ID</label><input type="text" id="bdAddr" placeholder="Address / ID / Mobile"></div>
         <div><label>Organizer / Foreman Name</label><input type="text" id="bdOrg" placeholder="Foreman / Organizer Name"></div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
