@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Chit Fund & Interest Manager</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 30;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 17px; }
+    .hdr-actions { display: flex; gap: 6px; }
+    .hdr-btn {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 6px; padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .main-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .nav-btn {
+      padding: 10px 6px; border: 1px solid var(--border); background: var(--card);
+      border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;
+    }
+    .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media(min-width: 680px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+    .kpi small { color: var(--muted); font-size: 10px; text-transform: uppercase; font-weight: 700; }
+    .kpi div { font-size: 17px; font-weight: 800; margin-top: 3px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .pill {
+      padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .pill.won { border-left: 4px solid #16a34a; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media(min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media(min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    input, select {
+      width: 100%; padding: 8px 9px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; background: #fff; color: var(--text);
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 13px; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-size: 10.5px; text-transform: uppercase; color: var(--muted); }
+    .badge { padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700; display: inline-block; }
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-blue { background: #dbeafe; color: var(--primary); }
+    .b-red { background: var(--red-bg); color: var(--red); }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { margin: 0 0 10px; font-size: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    #pinOverlay {
+      display: none; position: fixed; inset: 0; background: #0f172a; color: #fff;
+      z-index: 100; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
+    }
+    @media print {
+      header, .main-nav, .pills, button { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: 1px solid #ccc; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="pinOverlay">
+    <h2 style="margin:0 0 8px;">Enter 4-Digit PIN</h2>
+    <p style="color:#94a3b8;font-size:13px;margin:0 0 14px;">Chit Fund & Interest Manager</p>
+    <input type="password" id="pinInput" maxlength="4" inputmode="numeric"
+      style="width:160px;text-align:center;font-size:24px;letter-spacing:8px;margin-bottom:12px;"
+      oninput="checkPinUnlock()">
+    <small id="pinErr" style="color:#f87171;"></small>
+  </div>
+
+  <header>
+    <h1>Chit & Interest Ledger</h1>
+    <div class="hdr-actions">
+      <button class="hdr-btn" onclick="window.print()">PDF / Print</button>
+      <button class="hdr-btn" onclick="openBackupModal()">Backup / Sync</button>
+      <button class="hdr-btn" onclick="setupPin()">PIN</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="main-nav">
+      <button class="nav-btn active" onclick="setSection('chit', this)">1. Chit Funds</button>
+      <button class="nav-btn" onclick="setSection('interest', this)">2. Interest Ledger</button>
+      <button class="nav-btn" onclick="setSection('reports', this)">3. Full Schedule & PDF</button>
+    </div>
+
+    <!-- SECTION 1: CHIT FUNDS -->
+    <div id="sec-chit">
+      <div class="card" style="padding:10px 13px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;">
+            <select id="chitSelect" onchange="switchChit(this.value)" style="max-width:260px;font-weight:700;"></select>
+            <button class="btn btn-sm btn-outline" onclick="openNewChitModal()">+ New Chit</button>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="openMembersModal()">Edit Names</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="chitKpis"></div>
+      <div class="pills" id="termPills"></div>
+      <div class="card" id="winnerCard"></div>
+
+      <div class="card">
+        <h2>
+          <span id="termPayHeader">Term Installments</span>
+          <span id="termPayTotals" style="font-size:12px;color:var(--muted);"></span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Status</th>
+                <th>Due</th>
+                <th>Paid</th>
+                <th>Date / Mode</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="termPayTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: UP-TO-TODAY INTEREST LEDGER -->
+    <div id="sec-interest" style="display:none;">
+      <div class="kpi-grid" id="intKpis"></div>
+
+      <div class="card">
+        <h2>
+          <span>Lending & Borrowing (Up to Today)</span>
+          <button class="btn btn-sm" onclick="openLoanModal()">+ Add Entry</button>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Person / Type</th>
+                <th>Principal & Rate</th>
+                <th>Start to Today</th>
+                <th>Interest Till Date</th>
+                <th>Paid / Balance</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="loansTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: FULL SCHEDULE & MEMBER LEDGER -->
+    <div id="sec-reports" style="display:none;">
+      <div class="card">
+        <h2>
+          <span>Complete Term Schedule & Winners</span>
+          <button class="btn btn-sm btn-green" onclick="window.print()">Save PDF</button>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Date</th>
+                <th>Non-Prized</th>
+                <th>Post-Chit</th>
+                <th>Chit Value</th>
+                <th>Winner</th>
+                <th>Payout</th>
+                <th>Collected</th>
+              </tr>
+            </thead>
+            <tbody id="fullSchedTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Member-Wise Overall Summary</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Chit Term</th>
+                <th>Payout Taken</th>
+                <th>Total Paid</th>
+                <th>Total Due</th>
+                <th>Pending</th>
+              </tr>
+            </thead>
+            <tbody id="memberSummaryTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal-bg" id="payModal">
+    <div class="modal">
+      <h3 id="pmTitle">Record Installment</h3>
+      <input type="hidden" id="pmMid">
+      <div style="margin-bottom:8px;"><label>Amount Paid (Rs.)</label><input type="number" id="pmAmt"></div>
+      <div style="margin-bottom:8px;"><label>Payment Date</label><input type="date" id="pmDate"></div>
+      <div style="margin-bottom:8px;">
+        <label>Mode</label>
+        <select id="pmMode">
+          <option value="UPI">UPI / PhonePe / GPay</option>
+          <option value="Bank">Bank / NEFT</option>
+          <option value="Cash">Cash</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+      <div><label>Note</label><input type="text" id="pmNote" placeholder="Optional note"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('payModal')">Cancel</button>
+        <button class="btn" onclick="savePayment()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Members Rename Modal -->
+  <div class="modal-bg" id="membersModal">
+    <div class="modal">
+      <h3>Edit Member Names</h3>
+      <div id="membersEditList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('membersModal')">Cancel</button>
+        <button class="btn" onclick="saveMemberNames()">Save Names</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Chit Modal -->
+  <div class="modal-bg" id="newChitModal">
+    <div class="modal">
+      <h3>Create Another Chit Group</h3>
+      <div style="margin-bottom:8px;"><label>Chit Name</label><input type="text" id="ncName" placeholder="e.g., 5 Lakh Chit - Group 2"></div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>Total Members / Terms</label><input type="number" id="ncCount" value="10"></div>
+        <div><label>Chit Value (Rs.)</label><input type="number" id="ncValue" value="500000"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Default Regular Due (Rs.)</label><input type="number" id="ncReg" value="50000"></div>
+        <div><label>Post-Chit Due (Rs.)</label><input type="number" id="ncPost" value="55000"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('newChitModal')">Cancel</button>
+        <button class="btn" onclick="createNewChit()">Create Chit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Loan / Interest Modal -->
+  <div class="modal-bg" id="loanModal">
+    <div class="modal">
+      <h3>Add Lending / Borrowing Record</h3>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label>Type</label>
+          <select id="lnType">
+            <option value="LENT">Money Lent (To Receive)</option>
+            <option value="BORROWED">Money Borrowed (To Pay)</option>
+          </select>
+        </div>
+        <div><label>Person Name</label><input type="text" id="lnPerson" placeholder="Name"></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>Principal Amount (Rs.)</label><input type="number" id="lnPrincipal" placeholder="100000"></div>
+        <div><label>Start Date</label><input type="date" id="lnDate"></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label>Rate Type</label>
+          <select id="lnRateType">
+            <option value="RUPEE">Rs. per 100 / Month (Vaddi)</option>
+            <option value="ANNUAL">Annual Percentage (%)</option>
+          </select>
+        </div>
+        <div><label>Rate Value (e.g. 1.5 or 2)</label><input type="number" step="0.01" id="lnRate" placeholder="1.5"></div>
+      </div>
+      <div>
+        <label>Interest Calculation</label>
+        <select id="lnCompound">
+          <option value="SIMPLE">Simple Interest (Till Today)</option>
+          <option value="COMPOUND">Yearly Compound + Simple Days</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('loanModal')">Cancel</button>
+        <button class="btn" onclick="saveLoan()">Save Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Part Payment Modal -->
+  <div class="modal-bg" id="partPayModal">
+    <div class="modal">
+      <h3 id="ppTitle">Add Repayment / Receipt</h3>
+      <input type="hidden" id="ppLoanId">
+      <div style="margin-bottom:8px;"><label>Amount Received / Paid (Rs.)</label><input type="number" id="ppAmt"></div>
+      <div><label>Date</label><input type="date" id="ppDate"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('partPayModal')">Cancel</button>
+        <button class="btn" onclick="savePartPayment()">Save Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Cloud Sync Modal -->
+  <div class="modal-bg" id="backupModal">
+    <div class="modal">
+      <h3>Backup & Multi-Device Sync</h3>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">
+        Download a backup file anytime, or paste a free Firebase Realtime Database URL to sync live across all your phones and PCs.
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="btn btn-green" style="flex:1;" onclick="exportBackup()">Download Backup</button>
+        <label class="btn btn-outline" style="flex:1;text-align:center;margin:0;cursor:pointer;">
+          Restore Backup <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+        </label>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;">
+        <label>Optional Firebase Realtime DB URL (for Auto-Sync)</label>
+        <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn btn-sm" onclick="saveFirebaseUrl()">Connect & Sync</button>
+          <button class="btn btn-sm btn-outline" onclick="pullFromFirebase()">Pull Cloud Data</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('backupModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'chit_interest_ledger_v2';
+
+    function defaultChit() {
+      const rows = [
+        [1,'Jun-24',50000,65000,500000],[2,'Dec-24',47500,65000,500000],
+        [3,'Jun-25',46000,65000,500000],[4,'Dec-25',43500,65000,500000],
+        [5,'Jun-26',40000,65000,500000],[6,'Dec-26',35000,65000,500000],
+        [7,'Jun-27',27500,65000,500000],[8,'Dec-27',17000,65000,515000],
+        [9,'Jun-28',15000,65000,550000],[10,'Dec-28',10000,65000,595000],
+        [11,'Jun-29',0,65000,650000]
+      ];
+      return {
+        id: 'chit_1',
+        name: '5L-6.5L Chit (Jun-24 to Jun-29)',
+        members: Array.from({length: 11}, (_, i) => ({ id: 'M' + (i + 1), name: 'Member ' + (i + 1) })),
+        terms: rows.map(r => ({
+          termNo: r[0], date: r[1], regularDue: r[2], postChitDue: r[3], chitAmount: r[4],
+          winnerId: '', payoutAmount: r[4], winDate: '', notes: ''
+        })),
+        payments: {}
+      };
+    }
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      activeChitId: 'chit_1',
+      selectedTerm: 1,
+      pin: '',
+      firebaseUrl: '',
+      chits: [defaultChit()],
+      loans: []
+    };
+
+    const fmt = n => 'Rs. ' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (db.firebaseUrl) {
+        fetch(db.firebaseUrl.replace(/\/$/, '') + '/chitLedgerData.json', {
+          method: 'PUT',
+          body: JSON.stringify(db)
+        }).catch(() => {});
+      }
+    }
+
+    function activeChit() {
+      return db.chits.find(c => c.id === db.activeChitId) || db.chits[0];
+    }
+
+    function setSection(sec, btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['chit', 'interest', 'reports'].forEach(s => {
+        document.getElementById('sec-' + s).style.display = s === sec ? 'block' : 'none';
+      });
+      renderAll();
+    }
+
+    function getPriorWin(chit, memberId, beforeTerm) {
+      return chit.terms.find(t => t.winnerId === memberId && t.termNo < beforeTerm);
+    }
+
+    function getDue(chit, memberId, term) {
+      return getPriorWin(chit, memberId, term.termNo) ? term.postChitDue : term.regularDue;
+    }
+
+    function renderAll() {
+      renderChitSelector();
+      renderChitView();
+      renderInterestView();
+      renderReportsView();
+    }
+
+    function renderChitSelector() {
+      document.getElementById('chitSelect').innerHTML = db.chits.map(c =>
+        `<option value="${c.id}" ${c.id === db.activeChitId ? 'selected' : ''}>${c.name}</option>`
+      ).join('');
+    }
+
+    function switchChit(id) {
+      db.activeChitId = id;
+      db.selectedTerm = 1;
+      persist();
+      renderAll();
+    }
+
+    function renderChitView() {
+      const chit = activeChit();
+      let collected = 0, expected = 0, payouts = 0, wonCount = 0;
+      chit.terms.forEach(t => {
+        if (t.winnerId) { wonCount++; payouts += Number(t.payoutAmount || 0); }
+        chit.members.forEach(m => {
+          expected += getDue(chit, m.id, t);
+          const p = chit.payments[t.termNo + '_' + m.id];
+          if (p) collected += Number(p.amount || 0);
+        });
+      });
+
+      document.getElementById('chitKpis').innerHTML = `
+        <div class="kpi"><small>Collected</small><div style="color:var(--green)">${fmt(collected)}</div></div>
+        <div class="kpi"><small>Total Pool Due</small><div>${fmt(expected)}</div></div>
+        <div class="kpi"><small>Chits Taken</small><div style="color:var(--primary)">${wonCount} / ${chit.terms.length}</div></div>
+        <div class="kpi"><small>Payouts Given</small><div>${fmt(payouts)}</div></div>
+      `;
+
+      document.getElementById('termPills').innerHTML = chit.terms.map(t => `
+        <button class="pill ${t.termNo === db.selectedTerm ? 'active' : ''} ${t.winnerId ? 'won' : ''}"
+          onclick="db.selectedTerm=${t.termNo};renderChitView();">
+          T${t.termNo}: ${t.date}
+        </button>
+      `).join('');
+
+      const t = chit.terms.find(x => x.termNo === db.selectedTerm) || chit.terms[0];
+      const opts = ['<option value="">-- Select Who Took Chit --</option>']
+        .concat(chit.members.map(m => `<option value="${m.id}" ${m.id === t.winnerId ? 'selected' : ''}>${m.name}</option>`)).join('');
+
+      document.getElementById('winnerCard').innerHTML = `
+        <h2>
+          <span>Term ${t.termNo} (${t.date}) - Winner & Payout</span>
+          <span class="badge b-blue">Chit Amount: ${fmt(t.chitAmount)}</span>
+        </h2>
+        <div class="grid-4">
+          <div><label>Person Who Took Chit</label><select id="wMem">${opts}</select></div>
+          <div><label>Amount Taken (Rs.)</label><input type="number" id="wPay" value="${t.payoutAmount}"></div>
+          <div><label>Date Taken</label><input type="date" id="wDate" value="${t.winDate}"></div>
+          <div><label>Remarks</label><input type="text" id="wNote" value="${t.notes}" placeholder="Notes"></div>
+        </div>
+        <div style="margin-top:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <small style="color:var(--muted)">Non-prized: <b>${fmt(t.regularDue)}</b> | Past winners: <b>${fmt(t.postChitDue)}</b></small>
+          <button class="btn btn-sm" onclick="saveWinner()">Save Winner</button>
+        </div>
+      `;
+
+      let tDue = 0, tPaid = 0;
+      document.getElementById('termPayTable').innerHTML = chit.members.map(m => {
+        const due = getDue(chit, m.id, t);
+        const prior = getPriorWin(chit, m.id, t.termNo);
+        const pay = chit.payments[t.termNo + '_' + m.id] || { amount: 0, date: '', mode: 'UPI', note: '' };
+        tDue += due; tPaid += Number(pay.amount || 0);
+
+        let st = `<span class="badge">Non-Prized</span>`;
+        if (t.winnerId === m.id) st = `<span class="badge b-blue">Took This Term</span>`;
+        else if (prior) st = `<span class="badge b-blue">Prized (T${prior.termNo})</span>`;
+
+        const pBadge = Number(pay.amount) >= due
+          ? `<span class="badge b-green">${fmt(pay.amount)}</span>`
+          : `<span class="badge b-amber">${fmt(pay.amount)}</span>`;
+
+        return `
+          <tr>
+            <td><b>${m.name}</b></td>
+            <td>${st}</td>
+            <td>${fmt(due)}</td>
+            <td>${pBadge}</td>
+            <td>${pay.date ? pay.date + ' - ' + pay.mode : '-'}</td>
+            <td><button class="btn btn-sm btn-outline" onclick="openPayModal('${m.id}', ${due})">${pay.amount > 0 ? 'Edit' : 'Pay'}</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('termPayHeader').textContent = `Term ${t.termNo} (${t.date}) Payments`;
+      document.getElementById('termPayTotals').textContent = `Paid: ${fmt(tPaid)} / ${fmt(tDue)}`;
+    }
+
+    function saveWinner() {
+      const chit = activeChit();
+      const t = chit.terms.find(x => x.termNo === db.selectedTerm);
+      t.winnerId = document.getElementById('wMem').value;
+      t.payoutAmount = Number(document.getElementById('wPay').value || 0);
+      t.winDate = document.getElementById('wDate').value;
+      t.notes = document.getElementById('wNote').value;
+      persist();
+      renderAll();
+    }
+
+    function openPayModal(mid, due) {
+      const chit = activeChit();
+      const ex = chit.payments[db.selectedTerm + '_' + mid];
+      const m = chit.members.find(x => x.id === mid);
+      document.getElementById('pmMid').value = mid;
+      document.getElementById('pmTitle').textContent = `${m.name} - Term ${db.selectedTerm}`;
+      document.getElementById('pmAmt').value = ex && ex.amount > 0 ? ex.amount : due;
+      document.getElementById('pmDate').value = ex && ex.date ? ex.date : new Date().toISOString().slice(0, 10);
+      document.getElementById('pmMode').value = ex ? ex.mode : 'UPI';
+      document.getElementById('pmNote').value = ex ? ex.note : '';
+      document.getElementById('payModal').style.display = 'flex';
+    }
+
+    function savePayment() {
+      const chit = activeChit();
+      const mid = document.getElementById('pmMid').value;
+      chit.payments[db.selectedTerm + '_' + mid] = {
+        amount: Number(document.getElementById('pmAmt').value || 0),
+        date: document.getElementById('pmDate').value,
+        mode: document.getElementById('pmMode').value,
+        note: document.getElementById('pmNote').value
+      };
+      persist();
+      closeModal('payModal');
+      renderAll();
+    }
+
+    function openMembersModal() {
+      const chit = activeChit();
+      document.getElementById('membersEditList').innerHTML = chit.members.map((m, i) => `
+        <div style="margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;width:28px;color:var(--muted);">#${i + 1}</span>
+          <input type="text" id="mname_${m.id}" value="${m.name}">
+        </div>
+      `).join('');
+      document.getElementById('membersModal').style.display = 'flex';
+    }
+
+    function saveMemberNames() {
+      const chit = activeChit();
+      chit.members.forEach(m => {
+        const val = document.getElementById('mname_' + m.id).value.trim();
+        if (val) m.name = val;
+      });
+      persist();
+      closeModal('membersModal');
+      renderAll();
+    }
+
+    function openNewChitModal() {
+      document.getElementById('newChitModal').style.display = 'flex';
+    }
+
+    function createNewChit() {
+      const name = document.getElementById('ncName').value.trim() || 'New Chit Group';
+      const count = Math.max(2, Number(document.getElementById('ncCount').value || 10));
+      const val = Number(document.getElementById('ncValue').value || 500000);
+      const reg = Number(document.getElementById('ncReg').value || 50000);
+      const post = Number(document.getElementById('ncPost').value || 55000);
+      const id = 'chit_' + Date.now();
+      db.chits.push({
+        id, name,
+        members: Array.from({length: count}, (_, i) => ({ id: 'M' + (i + 1), name: 'Member ' + (i + 1) })),
+        terms: Array.from({length: count}, (_, i) => ({
+          termNo: i + 1, date: 'Term ' + (i + 1), regularDue: reg, postChitDue: post, chitAmount: val,
+          winnerId: '', payoutAmount: val, winDate: '', notes: ''
+        })),
+        payments: {}
+      });
+      db.activeChitId = id;
+      db.selectedTerm = 1;
+      persist();
+      closeModal('newChitModal');
+      renderAll();
+    }
+
+    function calcInterestTillToday(loan) {
+      const start = new Date(loan.startDate);
+      const today = new Date();
+      const days = Math.max(0, Math.floor((today - start) / 86400000));
+      const monthlyRate = loan.rateType === 'RUPEE' ? (loan.rate / 100) : (loan.rate / 1200);
+      const P = Number(loan.principal || 0);
+      let interest = 0;
+
+      if (loan.compound === 'COMPOUND' && days >= 365) {
+        const fullYears = Math.floor(days / 365);
+        const remDays = days % 365;
+        const annualRate = monthlyRate * 12;
+        const compoundedAmt = P * Math.pow(1 + annualRate, fullYears);
+        interest = (compoundedAmt - P) + (compoundedAmt * monthlyRate * (remDays / 30));
+      } else {
+        interest = P * monthlyRate * (days / 30);
+      }
+
+      const paid = (loan.repayments || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const net = Math.max(0, P + interest - paid);
+      return { days, interest, paid, net };
+    }
+
+    function renderInterestView() {
+      let lentNet = 0, borNet = 0;
+      document.getElementById('loansTable').innerHTML = (db.loans || []).map(l => {
+        const c = calcInterestTillToday(l);
+        if (l.type === 'LENT') lentNet += c.net; else borNet += c.net;
+        const rateLabel = l.rateType === 'RUPEE' ? `Rs. ${l.rate}/100/m` : `${l.rate}%/yr`;
+        return `
+          <tr>
+            <td>
+              <b>${l.person}</b><br>
+              <span class="badge ${l.type === 'LENT' ? 'b-green' : 'b-red'}">${l.type === 'LENT' ? 'LENT' : 'BORROWED'}</span>
+            </td>
+            <td>${fmt(l.principal)}<br><small style="color:var(--muted)">${rateLabel}</small></td>
+            <td>${l.startDate}<br><small style="color:var(--muted)">${c.days} days</small></td>
+            <td style="font-weight:700;color:var(--primary)">${fmt(c.interest)}</td>
+            <td>Paid: ${fmt(c.paid)}<br><b>Due: ${fmt(c.net)}</b></td>
+            <td>
+              <button class="btn btn-sm btn-outline" onclick="openPartPay('${l.id}')">+ Pay</button>
+              <button class="btn btn-sm btn-outline" onclick="deleteLoan('${l.id}')">X</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">No lending/borrowing records yet. Tap "+ Add Entry".</td></tr>`;
+
+      document.getElementById('intKpis').innerHTML = `
+        <div class="kpi"><small>Lent Receivable Today</small><div style="color:var(--green)">${fmt(lentNet)}</div></div>
+        <div class="kpi"><small>Borrowed Payable Today</small><div style="color:var(--red)">${fmt(borNet)}</div></div>
+        <div class="kpi"><small>Net Position</small><div>${fmt(lentNet - borNet)}</div></div>
+        <div class="kpi"><small>Active Accounts</small><div>${(db.loans || []).length}</div></div>
+      `;
+    }
+
+    function openLoanModal() {
+      document.getElementById('lnDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('loanModal').style.display = 'flex';
+    }
+
+    function saveLoan() {
+      db.loans.push({
+        id: 'ln_' + Date.now(),
+        type: document.getElementById('lnType').value,
+        person: document.getElementById('lnPerson').value.trim() || 'Person',
+        principal: Number(document.getElementById('lnPrincipal').value || 0),
+        startDate: document.getElementById('lnDate').value,
+        rateType: document.getElementById('lnRateType').value,
+        rate: Number(document.getElementById('lnRate').value || 0),
+        compound: document.getElementById('lnCompound').value,
+        repayments: []
+      });
+      persist();
+      closeModal('loanModal');
+      renderInterestView();
+    }
+
+    function openPartPay(id) {
+      document.getElementById('ppLoanId').value = id;
+      document.getElementById('ppDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('partPayModal').style.display = 'flex';
+    }
+
+    function savePartPayment() {
+      const l = db.loans.find(x => x.id === document.getElementById('ppLoanId').value);
+      if (l) {
+        l.repayments.push({
+          amount: Number(document.getElementById('ppAmt').value || 0),
+          date: document.getElementById('ppDate').value
+        });
+        persist();
+      }
+      closeModal('partPayModal');
+      renderInterestView();
+    }
+
+    function deleteLoan(id) {
+      if (confirm('Delete this interest record?')) {
+        db.loans = db.loans.filter(x => x.id !== id);
+        persist();
+        renderInterestView();
+      }
+    }
+
+    function renderReportsView() {
+      const chit = activeChit();
+      const mName = id => (chit.members.find(x => x.id === id) || {}).name || '-';
+
+      document.getElementById('fullSchedTable').innerHTML = chit.terms.map(t => {
+        let col = 0;
+        chit.members.forEach(m => {
+          const p = chit.payments[t.termNo + '_' + m.id];
+          if (p) col += Number(p.amount || 0);
+        });
+        return `
+          <tr>
+            <td><b>T${t.termNo}</b></td>
+            <td>${t.date}</td>
+            <td>${fmt(t.regularDue)}</td>
+            <td>${fmt(t.postChitDue)}</td>
+            <td><b>${fmt(t.chitAmount)}</b></td>
+            <td>${t.winnerId ? mName(t.winnerId) : '-'}</td>
+            <td>${t.winnerId ? fmt(t.payoutAmount) : '-'}</td>
+            <td>${fmt(col)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('memberSummaryTable').innerHTML = chit.members.map(m => {
+        const win = chit.terms.find(t => t.winnerId === m.id);
+        let due = 0, paid = 0;
+        chit.terms.forEach(t => {
+          due += getDue(chit, m.id, t);
+          const p = chit.payments[t.termNo + '_' + m.id];
+          if (p) paid += Number(p.amount || 0);
+        });
+        return `
+          <tr>
+            <td><b>${m.name}</b></td>
+            <td>${win ? 'T' + win.termNo + ' (' + win.date + ')' : 'Pending'}</td>
+            <td>${win ? fmt(win.payoutAmount) : '-'}</td>
+            <td style="color:var(--green);font-weight:700">${fmt(paid)}</td>
+            <td>${fmt(due)}</td>
+            <td>${fmt(due - paid)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setupPin() {
+      const p = prompt('Set a 4-digit PIN (or leave blank to remove PIN):', db.pin || '');
+      if (p === null) return;
+      db.pin = p.trim().slice(0, 4);
+      persist();
+      alert(db.pin ? '4-Digit PIN enabled.' : 'PIN removed.');
+    }
+
+    function checkPinUnlock() {
+      const val = document.getElementById('pinInput').value;
+      if (val.length === 4) {
+        if (val === db.pin) {
+          document.getElementById('pinOverlay').style.display = 'none';
+        } else {
+          document.getElementById('pinErr').textContent = 'Incorrect PIN';
+          document.getElementById('pinInput').value = '';
+        }
+      }
+    }
+
+    function openBackupModal() {
+      document.getElementById('fbUrlInput').value = db.firebaseUrl || '';
+      document.getElementById('backupModal').style.display = 'flex';
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'chit_interest_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          db = JSON.parse(ev.target.result);
+          persist();
+          renderAll();
+          alert('Backup restored!');
+        } catch { alert('Invalid backup file.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveFirebaseUrl() {
+      db.firebaseUrl = document.getElementById('fbUrlInput').value.trim();
+      persist();
+      alert('Firebase URL saved and synced!');
+    }
+
+    function pullFromFirebase() {
+      if (!db.firebaseUrl) return alert('Enter your Firebase Realtime Database URL first.');
+      fetch(db.firebaseUrl.replace(/\/$/, '') + '/chitLedgerData.json')
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.chits) {
+            db = data;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            renderAll();
+            alert('Cloud data loaded!');
+          } else {
+            alert('No saved cloud data found yet.');
+          }
+        })
+        .catch(() => alert('Could not connect to Firebase URL.'));
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    if (db.pin && db.pin.length === 4) {
+      document.getElementById('pinOverlay').style.display = 'flex';
+    }
+    renderAll();
+  </script>
+</body>
+</html>
