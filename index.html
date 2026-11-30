@@ -278,7 +278,7 @@
 
       <div class="card">
         <h2>
-          <span>Lending, Borrowing & Bank EMI Loans (30-Day Month Basis)</span>
+          <span>Lending, Borrowing & Bank EMI Loans (Calendar Month Basis)</span>
           <button class="btn btn-sm" onclick="openLoanModal()">+ Add Entry</button>
         </h2>
         <div class="table-wrap">
@@ -543,7 +543,7 @@
         <div>
           <label>Transaction Type</label>
           <select id="lnType">
-            <option value="LENT">Money Lent (To Receive - 30 Days/Month)</option>
+            <option value="LENT">Money Lent (To Receive)</option>
             <option value="BORROWED">Money Borrowed / Bank Loan (To Pay)</option>
           </select>
         </div>
@@ -552,10 +552,10 @@
       <div class="grid-2" style="margin-bottom:8px;">
         <div><label>Calculation & Compounding Format</label>
           <select id="lnCompound" onchange="toggleLoanModeFields()">
-            <option value="SIMPLE">Simple Interest (Months @ 30 Days/Mo)</option>
+            <option value="SIMPLE">Simple Interest (Calendar Months)</option>
             <option value="EMI">Bank Reducing-Balance EMI (Auto From Start Date)</option>
             <option value="ANNUAL_PAY">Annual Payment Loan (Yearly Installments)</option>
-            <option value="MONTHLY">Monthly Compounding (30 Days/Mo)</option>
+            <option value="MONTHLY">Monthly Compounding</option>
             <option value="QUARTERLY">Quarterly Compounding (3-Month Periods)</option>
             <option value="HALF_YEARLY">Half-Yearly Compounding (6-Month Periods)</option>
             <option value="COMPOUND">Yearly Compounding (12-Month Periods)</option>
@@ -1106,7 +1106,7 @@
       document.getElementById('docModal').style.display = 'flex';
     }
 
-    // ILLUSTRATIVE COLORFUL INDIVIDUAL LOAN / EMI STATEMENT PDF (30-DAY MONTH BASIS)
+    // ILLUSTRATIVE COLORFUL INDIVIDUAL LOAN / EMI STATEMENT PDF (EXACT CALENDAR MONTH BASIS)
     function openLoanStatementDoc(loanId) {
       const l = db.loans.find(x => x.id === loanId);
       if (!l) return;
@@ -1125,7 +1125,7 @@
         <div class="pdf-card">
           <div class="pdf-banner purple">
             <div>
-              <strong style="font-size:15.5px;">${c.isScheduleMode ? 'LOAN AMORTIZATION & EMI STATEMENT' : 'INTEREST ACCOUNT STATEMENT (30-DAY MONTH)'}</strong><br>
+              <strong style="font-size:15.5px;">${c.isScheduleMode ? 'LOAN AMORTIZATION & EMI STATEMENT' : 'INTEREST ACCOUNT STATEMENT (CALENDAR MONTHS)'}</strong><br>
               <span style="font-size:11.5px;opacity:0.92;">Party / Bank: <b>${l.person}</b> (${l.type === 'LENT' ? 'Receivable' : 'Payable'})</span>
             </div>
             <div style="text-align:right;font-size:11px;">
@@ -1144,7 +1144,7 @@
                   ${c.modeLabel} — ${rateLabel}
                 </div>
                 <div style="font-size:11px;color:#334155;line-height:1.45;">
-                  • <b>Start Date:</b> ${l.startDate} (${c.durationLabel} @ 30 days/month)<br>
+                  • <b>Start Date:</b> ${l.startDate} (${c.durationLabel} = ${c.exactMonths.toFixed(2)} months)<br>
                   ${c.isScheduleMode
                     ? `• <b>Schedule Progress:</b> ${c.paidEmis} paid / ${c.remEmis} remaining of ${c.tenure}<br>• <b>Next Due Date:</b> ${c.nextDueDate}`
                     : `• <b>Interest Accrued (${c.exactMonths.toFixed(2)} Months):</b> ${fmt(c.interest)}<br>• <b>Total Gross Payable:</b> ${fmt(l.principal + c.interest)}`}
@@ -1495,17 +1495,41 @@
       return count;
     }
 
-    // 30-DAY MONTH INTEREST & AUTO-DEDUCTING EMI CALCULATION ENGINE
+    // CALENDAR-MONTH INTEREST & EMI ENGINE (e.g., 01-05-2026 to 30-11-2026 = Exact 7 Months)
     function calcLoanMetrics(loan) {
       const startStr = loan.startDate || new Date().toISOString().slice(0, 10);
-      const start = new Date(startStr);
-      const today = new Date();
+      const [sy, sm, sd] = startStr.split('-').map(Number);
+      const start = new Date(sy, (sm || 1) - 1, sd || 1);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const totalDays = Math.max(0, Math.floor((today - start) / 86400000));
 
-      // Standard 30-day month breakdown (whole months + remaining days out of 30)
-      const wholeMonths = Math.floor(totalDays / 30);
-      const remDays = totalDays % 30;
-      const exactMonths = totalDays / 30;
+      let wholeMonths = 0;
+      let remDays = 0;
+      if (today >= start) {
+        wholeMonths = (today.getFullYear() - start.getFullYear()) * 12 + (today.getMonth() - start.getMonth());
+        const lastDayOfTodayMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        const anchorDay = Math.min(start.getDate(), lastDayOfTodayMonth);
+
+        if (today.getDate() >= anchorDay) {
+          remDays = today.getDate() - anchorDay;
+          if (start.getDate() === 1 && today.getDate() === lastDayOfTodayMonth) {
+            wholeMonths += 1;
+            remDays = 0;
+          }
+        } else {
+          wholeMonths -= 1;
+          const prevMonthLastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+          const prevAnchor = Math.min(start.getDate(), prevMonthLastDay);
+          remDays = Math.max(0, (30 - prevAnchor) + today.getDate());
+        }
+        if (remDays >= 30) {
+          wholeMonths += Math.floor(remDays / 30);
+          remDays = remDays % 30;
+        }
+      }
+
+      const exactMonths = wholeMonths + (remDays / 30);
       const durationLabel = `${wholeMonths} Mo, ${remDays}d`;
 
       const monthlyRate = loan.rateType === 'RUPEE' ? (Number(loan.rate || 0) / 100) : (Number(loan.rate || 0) / 1200);
@@ -1570,7 +1594,7 @@
         };
       }
 
-      // 30-DAY MONTH COMPOUNDING & SIMPLE INTEREST
+      // CALENDAR-MONTH COMPOUNDING & SIMPLE INTEREST
       let interest = 0;
       let modeLabel = 'Simple Interest';
       if (mode === 'MONTHLY') {
