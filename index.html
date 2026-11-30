@@ -2038,5 +2038,131 @@
         }
       }).catch(() => {});
   </script>
+<!-- Quick Multilingual Payment Receipt Box (English + Telugu) -->
+<div id="fb-receipt-box" style="max-width:480px; margin:16px auto; padding:14px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit;">
+  <div style="font-weight:700; font-size:15px; margin-bottom:10px; color:#0f172a;">
+    Payment Receipt PDF / చెల్లింపు రసీదు
+  </div>
+
+  <div style="display:grid; gap:8px; margin-bottom:10px;">
+    <input id="fb-r-member" type="text" placeholder="Member Name / సభ్యుని పేరు" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+    <input id="fb-r-group" type="text" placeholder="Chit / Group Name / చిట్ గ్రూప్" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+    <input id="fb-r-amount" type="number" placeholder="Amount Paid (₹) / చెల్లించిన మొత్తం" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+    <input id="fb-r-balance" type="number" placeholder="Balance Due (₹) / మిగిలిన బకాయి" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+  </div>
+
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <select id="fb-r-lang" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+      <option value="both" selected>English + తెలుగు</option>
+      <option value="en">English</option>
+      <option value="te">తెలుగు (Telugu)</option>
+    </select>
+
+    <button id="fb-r-download" type="button" style="padding:8px 14px; border:none; border-radius:6px; background:#1d4ed8; color:#fff; font-weight:600; cursor:pointer;">
+      Download PDF
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const LABELS = {
+    en: {
+      title: "PAYMENT RECEIPT",
+      date: "Date",
+      member: "Member Name",
+      group: "Chit / Group",
+      amount: "Amount Paid",
+      balance: "Balance Due",
+      thanks: "Thank you for your payment."
+    },
+    te: {
+      title: "చెల్లింపు రసీదు",
+      date: "తేదీ",
+      member: "సభ్యుని పేరు",
+      group: "చిట్ / గ్రూప్",
+      amount: "చెల్లించిన మొత్తం",
+      balance: "మిగిలిన బకాయి",
+      thanks: "మీ చెల్లింపుకు ధన్యవాదాలు."
+    },
+    both: {
+      title: "PAYMENT RECEIPT / చెల్లింపు రసీదు",
+      date: "Date / తేదీ",
+      member: "Member / సభ్యుని పేరు",
+      group: "Group / చిట్ గ్రూప్",
+      amount: "Amount Paid / చెల్లించిన మొత్తం",
+      balance: "Balance / మిగిలిన బకాయి",
+      thanks: "Thank you / ధన్యవాదాలు."
+    }
+  };
+
+  function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function rs(v) {
+    const n = Number(v || 0);
+    return "₹" + (Number.isNaN(n) ? 0 : n).toLocaleString("en-IN");
+  }
+
+  async function generateFBReceiptPDF() {
+    if (typeof window.html2pdf !== "function") {
+      alert("PDF tool is still loading. Please try again in a moment.");
+      return;
+    }
+
+    const lang = document.getElementById("fb-r-lang")?.value || "both";
+    const t = LABELS[lang] || LABELS.both;
+
+    const member = esc(document.getElementById("fb-r-member")?.value.trim() || "Member");
+    const group = esc(document.getElementById("fb-r-group")?.value.trim() || "Chit Group");
+    const amount = rs(document.getElementById("fb-r-amount")?.value || 0);
+    const balance = rs(document.getElementById("fb-r-balance")?.value || 0);
+    const today = esc(new Date().toLocaleDateString("en-IN"));
+
+    const sheet = document.createElement("div");
+    sheet.style.cssText =
+      "position:fixed; left:-9999px; top:0; width:500px; padding:20px; background:#ffffff; color:#0f172a; " +
+      "font-family:'Noto Sans Telugu', -apple-system, BlinkMacSystemFont, sans-serif; border:2px solid #1d4ed8; border-radius:10px;";
+
+    sheet.innerHTML = `
+      <h2 style="margin:0 0 12px 0; color:#1d4ed8; font-size:18px; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">${esc(t.title)}</h2>
+      <p style="margin:6px 0;"><b>${esc(t.date)}:</b> ${today}</p>
+      <p style="margin:6px 0;"><b>${esc(t.member)}:</b> ${member}</p>
+      <p style="margin:6px 0;"><b>${esc(t.group)}:</b> ${group}</p>
+      <p style="margin:10px 0; padding:8px; background:#eff6ff; border-radius:6px; font-size:16px; color:#1d4ed8;">
+        <b>${esc(t.amount)}:</b> ${amount}
+      </p>
+      <p style="margin:6px 0;"><b>${esc(t.balance)}:</b> ${balance}</p>
+      <p style="margin:18px 0 0 0; font-size:12px; color:#64748b;">${esc(t.thanks)}</p>
+    `;
+
+    document.body.appendChild(sheet);
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      await window.html2pdf()
+        .set({
+          margin: 8,
+          filename: `Receipt_${member.replace(/\s+/g, "_")}_${lang}.pdf`,
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+          jsPDF: { unit: "mm", format: "a5", orientation: "portrait" }
+        })
+        .from(sheet)
+        .save();
+    } finally {
+      sheet.remove();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("fb-r-download");
+    if (btn) btn.addEventListener("click", generateFBReceiptPDF);
+  });
+})();
+</script>
 </body>
 </html>
