@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <title>Chit Fund, Interest & Assets Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #1d4ed8;
@@ -94,7 +97,7 @@
       display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
       align-items: center; justify-content: center; padding: 12px; z-index: 50;
     }
-    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 700px; max-height: 92vh; overflow-y: auto; }
     .modal h3 { margin: 0 0 10px; font-size: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     #pinOverlay {
@@ -102,57 +105,102 @@
       z-index: 100; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
     }
 
-    /* COLORFUL PDF DOCUMENT STYLING */
+    /* ILLUSTRATIVE COLORFUL PDF STYLING */
     .pdf-card {
       border: 2px solid #1e3a8a; border-radius: 12px; overflow: hidden; background: #ffffff;
     }
     .pdf-banner {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
       color: #ffffff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
     }
     .pdf-banner.emerald {
-      background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%);
+      background: linear-gradient(135deg, #064e3b 0%, #059669 55%, #10b981 100%);
     }
     .pdf-banner.purple {
-      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 60%, #8b5cf6 100%);
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #8b5cf6 100%);
     }
     .pdf-body { padding: 14px 16px; }
+    .illus-hero {
+      display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center;
+      background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1px solid #bfdbfe;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+    }
     .pdf-kpi-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
     }
     .pdf-stat {
-      border-radius: 8px; padding: 9px 10px; border: 1px solid #e2e8f0;
+      border-radius: 8px; padding: 8px 10px; border: 1px solid #e2e8f0;
     }
-    .pdf-stat.green { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-    .pdf-stat.red { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-    .pdf-stat.blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
-    .pdf-stat.amber { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .pdf-stat.green { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .pdf-stat.red { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .pdf-stat.blue { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
     .pdf-stat small { display: block; font-size: 9.5px; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
     .pdf-stat strong { display: block; font-size: 14px; font-weight: 800; margin-top: 2px; }
 
     .chart-box {
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; margin-bottom: 12px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; margin-bottom: 11px;
     }
     .bar-track {
-      width: 100%; height: 16px; background: #fee2e2; border-radius: 99px; overflow: hidden; display: flex; margin: 6px 0;
+      width: 100%; height: 14px; background: #fee2e2; border-radius: 99px; overflow: hidden; display: flex; margin: 6px 0 3px;
     }
     .bar-fill-green { background: linear-gradient(90deg, #16a34a, #22c55e); height: 100%; }
     .bar-fill-blue { background: linear-gradient(90deg, #1d4ed8, #3b82f6); height: 100%; }
-    .bar-fill-amber { background: linear-gradient(90deg, #d97706, #f59e0b); height: 100%; }
     .mini-bars {
-      display: flex; align-items: flex-end; gap: 4px; height: 64px; padding-top: 8px; border-bottom: 1px solid #cbd5e1;
+      display: flex; align-items: flex-end; gap: 5px; height: 60px; padding-top: 6px; border-bottom: 1px solid #cbd5e1;
     }
     .mini-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .mini-bar-stick { width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; min-height: 4px; }
+    .mini-bar-stick { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; min-height: 5px; }
 
+    /* BILINGUAL BOND (NATURAL 1-2 PAGE FLOW) */
     .bond-box {
-      border: 2px solid #0f172a; border-radius: 8px; padding: 16px; background: #fff; line-height: 1.55; font-size: 12px;
+      border: 2px solid #0f172a; border-radius: 8px; padding: 14px 16px; background: #fff; line-height: 1.5; font-size: 12px;
+    }
+    .bond-box th, .bond-box td { padding: 6px 7px; font-size: 11.5px; }
+
+    /* CLEAN 1 OR 2 PAGE A4 PRINT ENGINE */
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
     }
     @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff; padding: 8px; }
-      .no-print { display: none !important; }
+      html, body {
+        width: 100%;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      header, .container, #pinOverlay, .no-print, .modal-bg:not(#docModal) {
+        display: none !important;
+      }
+      #docModal {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #docModal .modal {
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+      #printArea {
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      tr, .illus-hero, .chart-box, .pdf-kpi-row, .sig-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -230,7 +278,7 @@
 
       <div class="card">
         <h2>
-          <span>Lending, Borrowing & Bank EMI Loans</span>
+          <span>Lending, Borrowing & Bank EMI Loans (30-Day Month Basis)</span>
           <button class="btn btn-sm" onclick="openLoanModal()">+ Add Entry</button>
         </h2>
         <div class="table-wrap">
@@ -239,7 +287,7 @@
               <tr>
                 <th>Person / Bank & Type</th>
                 <th>Principal & Rate</th>
-                <th>Start to Today / Next Due</th>
+                <th>Duration (Months) / Next Due</th>
                 <th>Interest / Monthly EMI</th>
                 <th>Paid / Remaining Bal.</th>
                 <th>Actions</th>
@@ -366,7 +414,7 @@
     </div>
   </div>
 
-  <!-- Printable Document Modal (Color Receipt / Statement / Bilingual Bond) -->
+  <!-- Printable Document Modal (Illustrative Color Receipt / Statement / Bilingual Bond) -->
   <div class="modal-bg" id="docModal">
     <div class="modal" style="max-width:740px;">
       <div id="printArea"></div>
@@ -383,7 +431,7 @@
     <div class="modal">
       <h3>Generate Bilingual Chit Bond (తెలుగు & English)</h3>
       <div class="grid-2" style="margin-bottom:8px;">
-        <div><label>Prized Member Address / Aadhaar</label><input type="text" id="bdAddr" placeholder="Address / Aadhaar / Mobile"></div>
+        <div><label>Prized Member Address / ID</label><input type="text" id="bdAddr" placeholder="Address / ID / Mobile"></div>
         <div><label>Organizer / Foreman Name</label><input type="text" id="bdOrg" placeholder="Foreman / Organizer Name"></div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
@@ -396,7 +444,7 @@
       </div>
       <div>
         <label>Additional Custom Conditions (Optional)</label>
-        <textarea id="bdTerms" rows="3" placeholder="Any extra conditions (standard Telugu & English repayment clauses are included automatically)"></textarea>
+        <textarea id="bdTerms" rows="2" placeholder="Any extra conditions (standard Telugu & English repayment clauses are included automatically)"></textarea>
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeModal('bondSetupModal')">Cancel</button>
@@ -495,38 +543,38 @@
         <div>
           <label>Transaction Type</label>
           <select id="lnType">
+            <option value="LENT">Money Lent (To Receive - 30 Days/Month)</option>
             <option value="BORROWED">Money Borrowed / Bank Loan (To Pay)</option>
-            <option value="LENT">Money Lent (To Receive)</option>
           </select>
         </div>
-        <div><label>Person / Bank Name</label><input type="text" id="lnPerson" placeholder="e.g., SBI Loan or Ramesh"></div>
+        <div><label>Person / Bank Name</label><input type="text" id="lnPerson" placeholder="e.g., Ramesh or SBI Loan"></div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         <div><label>Calculation & Compounding Format</label>
           <select id="lnCompound" onchange="toggleLoanModeFields()">
+            <option value="SIMPLE">Simple Interest (Months @ 30 Days/Mo)</option>
             <option value="EMI">Bank Reducing-Balance EMI (Auto From Start Date)</option>
             <option value="ANNUAL_PAY">Annual Payment Loan (Yearly Installments)</option>
-            <option value="SIMPLE">Simple Interest (Daily Till Today)</option>
-            <option value="MONTHLY">Monthly Compounding (Till Today)</option>
-            <option value="QUARTERLY">Quarterly Compounding (Till Today)</option>
-            <option value="HALF_YEARLY">Half-Yearly Compounding (Till Today)</option>
-            <option value="COMPOUND">Yearly Compounding (Till Today)</option>
+            <option value="MONTHLY">Monthly Compounding (30 Days/Mo)</option>
+            <option value="QUARTERLY">Quarterly Compounding (3-Month Periods)</option>
+            <option value="HALF_YEARLY">Half-Yearly Compounding (6-Month Periods)</option>
+            <option value="COMPOUND">Yearly Compounding (12-Month Periods)</option>
           </select>
         </div>
-        <div><label>Principal / Loan Amount (Rs.)</label><input type="number" id="lnPrincipal" placeholder="500000" oninput="previewEmiCalc()"></div>
+        <div><label>Principal / Loan Amount (Rs.)</label><input type="number" id="lnPrincipal" placeholder="100000" oninput="previewEmiCalc()"></div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
           <label>Interest Rate Type</label>
           <select id="lnRateType" onchange="previewEmiCalc()">
-            <option value="ANNUAL">Annual Percentage (% p.a.)</option>
             <option value="RUPEE">Rs. per 100 / Month (Vaddi)</option>
+            <option value="ANNUAL">Annual Percentage (% p.a.)</option>
           </select>
         </div>
-        <div><label>Interest Rate Value</label><input type="number" step="0.01" id="lnRate" placeholder="9.5" oninput="previewEmiCalc()"></div>
+        <div><label>Interest Rate Value (e.g. 1.5 or 12)</label><input type="number" step="0.01" id="lnRate" placeholder="1.5" oninput="previewEmiCalc()"></div>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
-        <div><label>Loan Start / Disbursal Date</label><input type="date" id="lnDate" onchange="previewEmiCalc()"></div>
+        <div><label>Start / Disbursal Date</label><input type="date" id="lnDate" onchange="previewEmiCalc()"></div>
         <div id="emiTenureWrap"><label id="lnTenureLabel">Total Tenure (Months)</label><input type="number" id="lnTenure" value="60" min="1" oninput="previewEmiCalc()"></div>
       </div>
       <div id="emiExtraFields" class="grid-2" style="margin-bottom:8px;">
@@ -544,11 +592,11 @@
   <!-- Part Payment / Extra EMI Receipt Modal -->
   <div class="modal-bg" id="partPayModal">
     <div class="modal">
-      <h3 id="ppTitle">Record Extra Payment / Receipt</h3>
+      <h3 id="ppTitle">Record Payment / Receipt</h3>
       <input type="hidden" id="ppLoanId">
       <div style="margin-bottom:8px;"><label>Amount Paid / Received (Rs.)</label><input type="number" id="ppAmt"></div>
       <div style="margin-bottom:8px;"><label>Payment Date</label><input type="date" id="ppDate"></div>
-      <div><label>Note / Reference</label><input type="text" id="ppNote" placeholder="e.g., Prepayment or Receipt ref"></div>
+      <div><label>Note / Reference</label><input type="text" id="ppNote" placeholder="e.g., Interest paid or Receipt ref"></div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeModal('partPayModal')">Cancel</button>
         <button class="btn" onclick="savePartPayment()">Save Payment</button>
@@ -656,6 +704,24 @@
 
     const fmt = n => 'Rs. ' + Math.round(Number(n || 0)).toLocaleString('en-IN');
     let lastShareSummary = '';
+
+    // HELPER: SVG DONUT RING CHART FOR ILLUSTRATIVE RECEIPTS & STATEMENTS
+    function buildDonutSvg(pct, colorHex, labelText) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      const r = 36;
+      const c = 2 * Math.PI * r;
+      const offset = c - (clamped / 100) * c;
+      return `
+        <svg width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+          <circle cx="48" cy="48" r="${r}" fill="none" stroke="${colorHex}" stroke-width="10"
+            stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+            stroke-linecap="round" transform="rotate(-90 48 48)"></circle>
+          <text x="48" y="46" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${clamped}%</text>
+          <text x="48" y="60" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">${labelText}</text>
+        </svg>
+      `;
+    }
 
     function persist() {
       db = normalizeDb(db);
@@ -842,7 +908,7 @@
       document.getElementById('termPayTotals').textContent = `Paid: ${fmt(tPaid)} / ${fmt(tDue)}`;
     }
 
-    // COLORFUL INDIVIDUAL PAYMENT RECEIPT WITH PROGRESS CHART
+    // ILLUSTRATIVE COLORFUL INDIVIDUAL PAYMENT RECEIPT WITH DONUT & MILESTONE CHART
     function openReceiptDoc(mid, termNo) {
       const chit = activeChit();
       const m = chit.members.find(x => x.id === mid);
@@ -859,14 +925,22 @@
         ? `T${futureTerms[0].termNo} (${futureTerms[0].date}) — ${fmt(getDue(chit, mid, futureTerms[0]))}`
         : 'Final Term Completed';
 
+      const termDotsHtml = chit.terms.map(xt => {
+        const xDue = getDue(chit, mid, xt);
+        const xPaid = Number((chit.payments[xt.termNo + '_' + mid] || {}).amount || 0);
+        const bg = xDue === 0 || xPaid >= xDue ? '#16a34a' : (xPaid > 0 ? '#f59e0b' : '#e2e8f0');
+        const fg = xDue === 0 || xPaid > 0 ? '#fff' : '#475569';
+        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:${bg};color:${fg};font-size:10px;font-weight:700;">T${xt.termNo}</span>`;
+      }).join(' ');
+
       lastShareSummary = `CHIT PAYMENT RECEIPT (${rcptNo})\nChit: ${chit.name}\nMember: ${m.name}\nTerm: T${termNo} (${t.date})\nThis Term Paid: ${fmt(pay.amount)} / ${fmt(due)}\nTotal Paid Till Date: ${fmt(stats.totalPaidTillDate)} (${paidPct}%)\nRemaining Balance: ${fmt(stats.remainingBalance)}\nRemaining Tenure: ${stats.remainingTermsCount} of ${stats.totalTerms} terms left`;
 
       document.getElementById('printArea').innerHTML = `
         <div class="pdf-card">
           <div class="pdf-banner">
             <div>
-              <strong style="font-size:15px;">CHIT INSTALLMENT PAYMENT RECEIPT</strong><br>
-              <span style="font-size:11.5px;opacity:0.9;">${chit.name}</span>
+              <strong style="font-size:15.5px;">OFFICIAL CHIT PAYMENT RECEIPT</strong><br>
+              <span style="font-size:11.5px;opacity:0.92;">${chit.name}</span>
             </div>
             <div style="text-align:right;font-size:11px;">
               Receipt #: <b>${rcptNo}</b><br>
@@ -875,6 +949,22 @@
           </div>
 
           <div class="pdf-body">
+            <div class="illus-hero">
+              <div style="display:flex;justify-content:center;">
+                ${buildDonutSvg(paidPct, '#16a34a', 'PAID')}
+              </div>
+              <div>
+                <div style="font-size:12px;color:#1e3a8a;font-weight:800;margin-bottom:4px;">
+                  ${m.name} — ${stats.winTerm ? 'Prized Member (Won T' + stats.winTerm.termNo + ')' : 'Non-Prized Subscriber'}
+                </div>
+                <div style="font-size:11px;color:#475569;margin-bottom:6px;">
+                  Paid <b>${fmt(stats.totalPaidTillDate)}</b> out of <b>${fmt(stats.totalDueAllTerms)}</b> total chit obligation.
+                  <b>${stats.remainingTermsCount} of ${stats.totalTerms} terms</b> remaining.
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">${termDotsHtml}</div>
+              </div>
+            </div>
+
             <div class="pdf-kpi-row">
               <div class="pdf-stat green">
                 <small>Paid This Term (T${termNo})</small>
@@ -890,28 +980,16 @@
               </div>
             </div>
 
-            <div class="chart-box">
-              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
-                <span style="color:#15803d;">Completed: ${paidPct}% (${fmt(stats.totalPaidTillDate)})</span>
-                <span style="color:#b91c1c;">Remaining: ${100 - paidPct}% (${stats.remainingTermsCount} Terms Left)</span>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill-green" style="width:${paidPct}%;"></div>
-              </div>
-            </div>
-
             <table style="width:100%;margin-bottom:10px;">
               <tr><td style="width:42%;"><b>Member Name</b></td><td><b>${m.name}</b> ${m.phone ? '(' + m.phone + ')' : ''}</td></tr>
-              <tr><td><b>Chit Prize Status</b></td><td>${stats.winTerm ? '<span class="badge b-blue">Prized in T' + stats.winTerm.termNo + ' (' + fmt(stats.winTerm.payoutAmount) + ')</span>' : '<span class="badge">Non-Prized Member</span>'}</td></tr>
-              <tr><td><b>Current Term & Due</b></td><td>Term ${termNo} of ${stats.totalTerms} (${t.date}) — Due: ${fmt(due)}</td></tr>
+              <tr><td><b>Current Term & Installment Due</b></td><td>Term ${termNo} of ${stats.totalTerms} (${t.date}) — Due: ${fmt(due)}</td></tr>
+              <tr><td><b>Amount Received Now</b></td><td style="color:#15803d;font-weight:800;">${fmt(pay.amount)} (${pay.mode}${pay.note ? ' - ' + pay.note : ''})</td></tr>
               <tr><td><b>Current Term Balance</b></td><td>${fmt(termBal)}</td></tr>
-              <tr><td><b>Payment Mode & Ref</b></td><td>${pay.mode} ${pay.note ? '- ' + pay.note : ''}</td></tr>
-              <tr><td><b>Total Chit Commitment</b></td><td>${fmt(stats.totalDueAllTerms)} (Across ${stats.totalTerms} Terms)</td></tr>
               <tr><td><b>Remaining Tenure</b></td><td><b>${stats.remainingTermsCount} Terms Left</b> (After Term ${termNo})</td></tr>
               <tr><td><b>Next Scheduled Installment</b></td><td>${nextTermText}</td></tr>
             </table>
 
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:16px;border-top:1px dashed #cbd5e1;padding-top:8px;">
+            <div class="sig-row" style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:22px;border-top:1px dashed #cbd5e1;padding-top:8px;">
               <span>Member Signature</span>
               <span>Foreman / Authorized Signatory</span>
             </div>
@@ -921,7 +999,7 @@
       document.getElementById('docModal').style.display = 'flex';
     }
 
-    // COLORFUL INDIVIDUAL MEMBER FULL STATEMENT PDF WITH TERM-BY-TERM BAR CHART
+    // ILLUSTRATIVE COLORFUL INDIVIDUAL MEMBER FULL STATEMENT PDF WITH DONUT & BAR CHART
     function openMemberStatementDoc(mid) {
       const chit = activeChit();
       const m = chit.members.find(x => x.id === mid);
@@ -932,7 +1010,7 @@
       const barsHtml = chit.terms.map(t => {
         const due = getDue(chit, mid, t);
         const paid = Number((chit.payments[t.termNo + '_' + mid] || {}).amount || 0);
-        const hPct = due === 0 ? 15 : Math.max(10, Math.round(((paid > 0 ? paid : due) / maxDue) * 52));
+        const hPct = due === 0 ? 16 : Math.max(10, Math.round(((paid > 0 ? paid : due) / maxDue) * 48));
         const color = due === 0 || paid >= due ? '#16a34a' : (paid > 0 ? '#f59e0b' : '#cbd5e1');
         return `
           <div class="mini-bar-col">
@@ -946,6 +1024,9 @@
         const due = getDue(chit, mid, t);
         const pay = chit.payments[t.termNo + '_' + mid] || { amount: 0, date: '-', mode: '-' };
         const bal = due - Number(pay.amount || 0);
+        const statusTag = due === 0 || pay.amount >= due
+          ? '<span class="badge b-green">Paid</span>'
+          : (pay.amount > 0 ? '<span class="badge b-amber">Partial</span>' : '<span class="badge">Due</span>');
         return `
           <tr>
             <td><b>T${t.termNo}</b> (${t.date})</td>
@@ -953,6 +1034,7 @@
             <td style="color:#15803d;font-weight:700;">${fmt(pay.amount)}</td>
             <td style="color:${bal > 0 ? '#b91c1c' : '#64748b'};">${fmt(bal)}</td>
             <td>${pay.date || '-'} (${pay.mode || '-'})</td>
+            <td>${statusTag}</td>
           </tr>
         `;
       }).join('');
@@ -963,16 +1045,32 @@
         <div class="pdf-card">
           <div class="pdf-banner emerald">
             <div>
-              <strong style="font-size:15px;">MEMBER LEDGER STATEMENT — ${m.name.toUpperCase()}</strong><br>
-              <span style="font-size:11.5px;opacity:0.9;">${chit.name}</span>
+              <strong style="font-size:15.5px;">MEMBER LEDGER STATEMENT — ${m.name.toUpperCase()}</strong><br>
+              <span style="font-size:11.5px;opacity:0.92;">${chit.name}</span>
             </div>
             <div style="text-align:right;font-size:11px;">
-              As of: <b>${new Date().toLocaleDateString('en-IN')}</b><br>
+              Statement Date: <b>${new Date().toLocaleDateString('en-IN')}</b><br>
               Status: <b>${stats.winTerm ? 'Prized (T' + stats.winTerm.termNo + ')' : 'Non-Prized'}</b>
             </div>
           </div>
 
           <div class="pdf-body">
+            <div class="illus-hero" style="background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border-color:#a7f3d0;">
+              <div style="display:flex;justify-content:center;">
+                ${buildDonutSvg(paidPct, '#059669', 'COMPLETE')}
+              </div>
+              <div>
+                <div style="font-size:12.5px;color:#065f46;font-weight:800;margin-bottom:4px;">
+                  Account Progress & Prize Summary
+                </div>
+                <div style="font-size:11px;color:#334155;line-height:1.45;">
+                  • <b>Prize Taken:</b> ${stats.winTerm ? 'Term ' + stats.winTerm.termNo + ' (' + stats.winTerm.date + ') — ' + fmt(stats.winTerm.payoutAmount) : 'Not Yet Prized'}<br>
+                  • <b>Total Commitment:</b> ${fmt(stats.totalDueAllTerms)} across ${stats.totalTerms} terms<br>
+                  • <b>Remaining Tenure:</b> ${stats.remainingTermsCount} terms left (${fmt(stats.remainingBalance)} balance)
+                </div>
+              </div>
+            </div>
+
             <div class="pdf-kpi-row">
               <div class="pdf-stat green">
                 <small>Paid Till Date</small>
@@ -990,7 +1088,7 @@
 
             <div class="chart-box">
               <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:4px;">
-                <span>Term-by-Term Payment Visual (${paidPct}% Paid)</span>
+                <span>Term-by-Term Installment Chart</span>
                 <span><span style="color:#16a34a;">■ Paid</span> &nbsp; <span style="color:#f59e0b;">■ Partial</span> &nbsp; <span style="color:#94a3b8;">■ Upcoming</span></span>
               </div>
               <div class="mini-bars">${barsHtml}</div>
@@ -998,7 +1096,7 @@
 
             <table>
               <thead>
-                <tr><th>Term</th><th>Due</th><th>Paid</th><th>Balance</th><th>Date / Mode</th></tr>
+                <tr><th>Term</th><th>Due</th><th>Paid</th><th>Balance</th><th>Date / Mode</th><th>Status</th></tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
@@ -1008,7 +1106,7 @@
       document.getElementById('docModal').style.display = 'flex';
     }
 
-    // COLORFUL INDIVIDUAL LOAN / EMI STATEMENT PDF WITH PRINCIPAL VS INTEREST CHART
+    // ILLUSTRATIVE COLORFUL INDIVIDUAL LOAN / EMI STATEMENT PDF (30-DAY MONTH BASIS)
     function openLoanStatementDoc(loanId) {
       const l = db.loans.find(x => x.id === loanId);
       if (!l) return;
@@ -1019,46 +1117,53 @@
 
       const repRows = (l.repayments || []).map((r, i) => `
         <tr><td>#${i + 1}</td><td>${r.date}</td><td style="color:#15803d;font-weight:700;">${fmt(r.amount)}</td><td>${r.note || '-'}</td></tr>
-      `).join('') || `<tr><td colspan="4" style="text-align:center;color:#64748b;">No extra manual payments logged</td></tr>`;
+      `).join('') || `<tr><td colspan="4" style="text-align:center;color:#64748b;">No manual payments recorded yet</td></tr>`;
 
-      lastShareSummary = `LOAN / EMI STATEMENT - ${l.person}\nType: ${l.type} (${l.compound})\nPrincipal: ${fmt(l.principal)} @ ${rateLabel}\n${c.isScheduleMode ? c.installmentLabel + ': ' + fmt(c.emi) + '\nRemaining Installments: ' + c.remEmis + ' of ' + c.tenure + '\nNext Due Date: ' + c.nextDueDate : 'Interest Till Today: ' + fmt(c.interest)}\nRemaining Balance: ${fmt(c.net)}`;
+      lastShareSummary = `LOAN / INTEREST STATEMENT - ${l.person}\nType: ${l.type} (${c.modeLabel})\nPrincipal: ${fmt(l.principal)} @ ${rateLabel}\nDuration: ${c.durationLabel}\n${c.isScheduleMode ? c.installmentLabel + ': ' + fmt(c.emi) + '\nRemaining Installments: ' + c.remEmis + ' of ' + c.tenure + '\nNext Due Date: ' + c.nextDueDate : 'Interest Till Today: ' + fmt(c.interest)}\nRemaining Balance: ${fmt(c.net)}`;
 
       document.getElementById('printArea').innerHTML = `
         <div class="pdf-card">
           <div class="pdf-banner purple">
             <div>
-              <strong style="font-size:15px;">${c.isScheduleMode ? 'LOAN AMORTIZATION & EMI STATEMENT' : 'COMPOUND / SIMPLE INTEREST STATEMENT'}</strong><br>
-              <span style="font-size:11.5px;opacity:0.9;">Party / Bank: <b>${l.person}</b> (${l.type === 'LENT' ? 'Receivable' : 'Payable'})</span>
+              <strong style="font-size:15.5px;">${c.isScheduleMode ? 'LOAN AMORTIZATION & EMI STATEMENT' : 'INTEREST ACCOUNT STATEMENT (30-DAY MONTH)'}</strong><br>
+              <span style="font-size:11.5px;opacity:0.92;">Party / Bank: <b>${l.person}</b> (${l.type === 'LENT' ? 'Receivable' : 'Payable'})</span>
             </div>
             <div style="text-align:right;font-size:11px;">
               As of: <b>${new Date().toLocaleDateString('en-IN')}</b><br>
-              Elapsed: <b>${c.days} Days</b>
+              Period: <b>${c.durationLabel}</b>
             </div>
           </div>
 
           <div class="pdf-body">
-            <div class="pdf-kpi-row">
-              <div class="pdf-stat blue">
-                <small>Sanctioned Principal</small>
-                <strong>${fmt(l.principal)}</strong>
+            <div class="illus-hero" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-color:#c4b5fd;">
+              <div style="display:flex;justify-content:center;">
+                ${buildDonutSvg(paidPct, '#6d28d9', 'REPAID')}
               </div>
-              <div class="pdf-stat green">
-                <small>Total Paid Till Date</small>
-                <strong>${fmt(c.paid)}</strong>
-              </div>
-              <div class="pdf-stat red">
-                <small>Remaining Balance</small>
-                <strong>${fmt(c.net)}</strong>
+              <div>
+                <div style="font-size:12.5px;color:#4c1d95;font-weight:800;margin-bottom:4px;">
+                  ${c.modeLabel} — ${rateLabel}
+                </div>
+                <div style="font-size:11px;color:#334155;line-height:1.45;">
+                  • <b>Start Date:</b> ${l.startDate} (${c.durationLabel} @ 30 days/month)<br>
+                  ${c.isScheduleMode
+                    ? `• <b>Schedule Progress:</b> ${c.paidEmis} paid / ${c.remEmis} remaining of ${c.tenure}<br>• <b>Next Due Date:</b> ${c.nextDueDate}`
+                    : `• <b>Interest Accrued (${c.exactMonths.toFixed(2)} Months):</b> ${fmt(c.interest)}<br>• <b>Total Gross Payable:</b> ${fmt(l.principal + c.interest)}`}
+                </div>
               </div>
             </div>
 
-            <div class="chart-box">
-              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
-                <span style="color:#15803d;">Repaid: ${paidPct}% (${fmt(c.paid)})</span>
-                <span style="color:#b91c1c;">Outstanding: ${100 - paidPct}% (${fmt(c.net)})</span>
+            <div class="pdf-kpi-row">
+              <div class="pdf-stat blue">
+                <small>Principal Amount</small>
+                <strong>${fmt(l.principal)}</strong>
               </div>
-              <div class="bar-track">
-                <div class="bar-fill-blue" style="width:${paidPct}%;"></div>
+              <div class="pdf-stat green">
+                <small>Total Repaid</small>
+                <strong>${fmt(c.paid)}</strong>
+              </div>
+              <div class="pdf-stat red">
+                <small>Net Balance Due</small>
+                <strong>${fmt(c.net)}</strong>
               </div>
             </div>
 
@@ -1066,21 +1171,21 @@
               <tr><td style="width:42%;"><b>Party / Bank Name</b></td><td><b>${l.person}</b></td></tr>
               <tr><td><b>Principal Amount</b></td><td>${fmt(l.principal)}</td></tr>
               <tr><td><b>Interest Rate & Mode</b></td><td>${rateLabel} — <span class="badge b-blue">${c.modeLabel}</span></td></tr>
-              <tr><td><b>Start / Disbursal Date</b></td><td>${l.startDate} (${c.days} days elapsed)</td></tr>
+              <tr><td><b>Start Date & Elapsed Months</b></td><td>${l.startDate} — <b>${c.durationLabel}</b> (${c.exactMonths.toFixed(2)} months)</td></tr>
               ${c.isScheduleMode ? `
                 <tr><td><b>${c.installmentLabel} Amount</b></td><td style="color:#1d4ed8;font-weight:800;">${fmt(c.emi)}</td></tr>
                 <tr><td><b>Installments Paid (Auto + Manual)</b></td><td><b>${c.paidEmis} Paid</b> (${c.autoScheduledPaid} by date + ${c.extraManualCount} manual)</td></tr>
                 <tr><td><b>Remaining Installments</b></td><td style="color:#b91c1c;font-weight:800;">${c.remEmis} of ${c.tenure} Left</td></tr>
                 <tr><td><b>Next Due Date</b></td><td style="color:#b45309;font-weight:700;">${c.nextDueDate}</td></tr>
               ` : `
-                <tr><td><b>Accrued Interest Till Today</b></td><td style="color:#1d4ed8;font-weight:800;">${fmt(c.interest)}</td></tr>
+                <tr><td><b>Interest Accrued Till Today</b></td><td style="color:#1d4ed8;font-weight:800;">${fmt(c.interest)}</td></tr>
                 <tr><td><b>Total Payable (Principal + Int.)</b></td><td>${fmt(l.principal + c.interest)}</td></tr>
                 <tr><td><b>Less: Repayments Made</b></td><td style="color:#15803d;font-weight:700;">- ${fmt(c.paid)}</td></tr>
               `}
               <tr><td><b>Net Balance Due Today</b></td><td style="font-weight:800;font-size:15px;color:#0f172a;">${fmt(c.net)}</td></tr>
             </table>
 
-            <strong style="font-size:12px;">Recorded Manual / Prepayment Receipts</strong>
+            <strong style="font-size:12px;">Recorded Payment / Receipt History</strong>
             <table style="margin-top:4px;">
               <thead><tr><th>#</th><th>Date</th><th>Amount</th><th>Note</th></tr></thead>
               <tbody>${repRows}</tbody>
@@ -1091,7 +1196,7 @@
       document.getElementById('docModal').style.display = 'flex';
     }
 
-    // BILINGUAL TELUGU & ENGLISH CHIT WINNER BOND GENERATOR
+    // BILINGUAL TELUGU & ENGLISH CHIT WINNER BOND GENERATOR (CLEAN 1-2 PAGE A4 FLOW)
     function openBondSetupModal() {
       const chit = activeChit();
       const t = chit.terms.find(x => x.termNo === db.selectedTerm);
@@ -1103,11 +1208,10 @@
       const chit = activeChit();
       const t = chit.terms.find(x => x.termNo === db.selectedTerm);
       const m = chit.members.find(x => x.id === t.winnerId);
-      const stats = getMemberStats(chit, m.id, t.termNo);
-      const addr = document.getElementById('bdAddr').value.trim() || '__________________________';
+      const addr = document.getElementById('bdAddr').value.trim() || '___________________________';
       const org = document.getElementById('bdOrg').value.trim() || 'Chit Organizer / Foreman';
-      const sur1 = document.getElementById('bdSur1').value.trim() || '__________________________';
-      const sur2 = document.getElementById('bdSur2').value.trim() || '__________________________';
+      const sur1 = document.getElementById('bdSur1').value.trim() || '___________________________';
+      const sur2 = document.getElementById('bdSur2').value.trim() || '___________________________';
       const sec = document.getElementById('bdSec').value.trim() || 'Demand Promissory Note & Blank Signed Security Cheques';
       const extraCond = document.getElementById('bdTerms').value.trim();
 
@@ -1116,9 +1220,9 @@
 
       const futureScheduleRows = remTerms.map(rt => `
         <tr>
-          <td>Term ${rt.termNo} (టర్మ్ ${rt.termNo})</td>
+          <td><b>Term ${rt.termNo}</b> (టర్మ్ ${rt.termNo})</td>
           <td>${rt.date}</td>
-          <td>${fmt(rt.postChitDue)}</td>
+          <td><b>${fmt(rt.postChitDue)}</b></td>
           <td>Post-Chit Installment (చిట్ పాడిన వాయిదా)</td>
         </tr>
       `).join('') || `<tr><td colspan="4" style="text-align:center;">Final Term - No future installments pending (చివరి టర్మ్ పూర్తయింది)</td></tr>`;
@@ -1128,51 +1232,78 @@
       closeModal('bondSetupModal');
       document.getElementById('printArea').innerHTML = `
         <div class="bond-box">
-          <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:12px;border-radius:6px;text-align:center;margin-bottom:10px;">
+          <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:12px 14px;border-radius:7px;text-align:center;margin-bottom:12px;">
             <strong style="font-size:15px;">చిట్ బహుమతి రసీదు & పూచీకత్తు బాండ్ పత్రము</strong><br>
             <strong style="font-size:14px;">CHIT PRIZE RECEIPT & SURETY REPAYMENT BOND</strong><br>
-            <span style="font-size:11.5px;opacity:0.9;">Chit Group (చిట్ గ్రూప్): <b>${chit.name}</b> | Date (తేదీ): <b>${t.winDate || new Date().toLocaleDateString('en-IN')}</b></span>
+            <span style="font-size:11.5px;opacity:0.92;">Group (చిట్ గ్రూప్): <b>${chit.name}</b> &nbsp;|&nbsp; Date (తేదీ): <b>${t.winDate || new Date().toLocaleDateString('en-IN')}</b></span>
           </div>
 
-          <table style="width:100%;margin-bottom:10px;">
-            <tr><td style="width:42%;"><b>Prized Subscriber (చిట్ పాడిన సభ్యుడు)</b></td><td><b>${m.name}</b> ${m.phone ? '(' + m.phone + ')' : ''}</td></tr>
-            <tr><td><b>Address / ID (చిరునామా / ఆధార్)</b></td><td>${addr}</td></tr>
-            <tr><td><b>Foreman / Organizer (నిర్వాహకుడు)</b></td><td>${org}</td></tr>
-            <tr><td><b>Prized Term & Value (టర్మ్ & చిట్ విలువ)</b></td><td>Term ${t.termNo} (${t.date}) — ${fmt(t.chitAmount)}</td></tr>
-            <tr><td><b>Net Payout Received (అందుకున్న మొత్తం)</b></td><td style="font-weight:800;font-size:14px;color:#15803d;">${fmt(t.payoutAmount)}</td></tr>
-            <tr><td><b>Remaining Terms & Balance (మిగిలిన వాయిదాలు)</b></td><td><b>${remTerms.length} Terms</b> — Future Payable: <b>${fmt(futurePayable)}</b></td></tr>
-            <tr><td><b>Surety / Guarantor 1 (పూచీదారుడు 1)</b></td><td>${sur1}</td></tr>
-            <tr><td><b>Surety / Guarantor 2 (పూచీదారుడు 2)</b></td><td>${sur2}</td></tr>
-            <tr><td><b>Security Given (హామీ పత్రాలు / చెక్కులు)</b></td><td>${sec}</td></tr>
+          <table style="width:100%;margin-bottom:12px;">
+            <tr>
+              <td style="width:38%;"><b>Prized Subscriber (చిట్ పాడిన సభ్యుడు)</b></td>
+              <td><b>${m.name}</b> ${m.phone ? '(' + m.phone + ')' : ''}</td>
+            </tr>
+            <tr>
+              <td><b>Subscriber Address / ID (చిరునామా)</b></td>
+              <td>${addr}</td>
+            </tr>
+            <tr>
+              <td><b>Foreman / Organizer (నిర్వాహకుడు)</b></td>
+              <td><b>${org}</b></td>
+            </tr>
+            <tr>
+              <td><b>Prized Term & Chit Value (టర్మ్ & చిట్ విలువ)</b></td>
+              <td>Term ${t.termNo} (${t.date}) — <b>${fmt(t.chitAmount)}</b></td>
+            </tr>
+            <tr>
+              <td><b>Net Payout Received (అందుకున్న మొత్తం)</b></td>
+              <td style="font-weight:800;font-size:14px;color:#15803d;">${fmt(t.payoutAmount)}</td>
+            </tr>
+            <tr>
+              <td><b>Remaining Future Liability (మిగిలిన బకాయి)</b></td>
+              <td style="font-weight:800;color:#b91c1c;">${remTerms.length} Terms × ${fmt(t.postChitDue)} = <b>${fmt(futurePayable)}</b></td>
+            </tr>
+            <tr>
+              <td><b>Surety / Guarantor 1 (పూచీదారుడు 1)</b></td>
+              <td>${sur1}</td>
+            </tr>
+            <tr>
+              <td><b>Surety / Guarantor 2 (పూచీదారుడు 2)</b></td>
+              <td>${sur2}</td>
+            </tr>
+            <tr>
+              <td><b>Security / Collateral Given (హామీ పత్రాలు)</b></td>
+              <td>${sec}</td>
+            </tr>
           </table>
 
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:6px;margin-bottom:10px;">
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px 12px;border-radius:7px;margin-bottom:12px;">
             <strong style="font-size:12px;display:block;margin-bottom:6px;color:#1e3a8a;">నిబంధనలు & షరతులు / TERMS & CONDITIONS OF REPAYMENT:</strong>
-            <div style="font-size:11.5px;margin-bottom:6px;">
+            <div style="font-size:11.5px;margin-bottom:7px;">
               <b>1. Receipt & Obligation (అంగీకారము):</b> I, <b>${m.name}</b>, acknowledge receipt of <b>${fmt(t.payoutAmount)}</b> for Term ${t.termNo} (${t.date}). Having prized the chit, I agree to pay <b>${fmt(t.postChitDue)}</b> per term for all remaining <b>${remTerms.length} terms</b> (Total: <b>${fmt(futurePayable)}</b>) on or before the 10th of each scheduled month.<br>
-              <i>నేను (${m.name}) టర్మ్ ${t.termNo} (${t.date}) కు గాను <b>${fmt(t.payoutAmount)}</b> పూర్తిగా అందుకున్నాను. ఇకపై మిగిలిన <b>${remTerms.length} టర్మ్‌లకు</b> గాను ప్రతి టర్మ్‌కు <b>${fmt(t.postChitDue)}</b> చొప్పున (మొత్తం <b>${fmt(futurePayable)}</b>) నిర్ణీత తేదీ లోపు క్రమం తప్పకుండా చెల్లించుటకు అంగీకరిస్తున్నాను.</i>
+              <span style="color:#334155;">నేను (${m.name}) టర్మ్ ${t.termNo} (${t.date}) కు గాను <b>${fmt(t.payoutAmount)}</b> పూర్తిగా అందుకున్నాను. ఇకపై మిగిలిన <b>${remTerms.length} టర్మ్‌లకు</b> గాను ప్రతి టర్మ్‌కు <b>${fmt(t.postChitDue)}</b> చొప్పున (మొత్తం <b>${fmt(futurePayable)}</b>) నిర్ణీత తేదీ లోపు క్రమం తప్పకుండా చెల్లించుటకు అంగీకరిస్తున్నాను.</span>
             </div>
-            <div style="font-size:11.5px;margin-bottom:6px;">
-              <b>2. Default & Recovery (వాయిదా తప్పిన యెడల):</b> In case of default in any future installment, the Organizer/Foreman has full right to recover the entire remaining balance in one lump sum with 2% monthly default interest.<br>
-              <i>ఏదైనా వాయిదా చెల్లించడంలో విఫలమైతే, మిగిలిన పూర్తి బకాయి మొత్తాన్ని నెలకు 2% అదనపు వడ్డీతో కలిపి ఒకేసారి వసూలు చేసుకునే పూర్తి హక్కు నిర్వాహకులకు ఉంటుంది.</i>
+            <div style="font-size:11.5px;margin-bottom:7px;">
+              <b>2. Default & Recovery (వాయిదా తప్పిన యెడల):</b> In case of default in any future installment, the Foreman/Organizer has full right to recover the entire remaining balance in one lump sum with 2% monthly default interest.<br>
+              <span style="color:#334155;">ఏదైనా వాయిదా చెల్లించడంలో విఫలమైతే, మిగిలిన పూర్తి బకాయి మొత్తాన్ని నెలకు 2% అదనపు వడ్డీతో కలిపి ఒకేసారి వసూలు చేసుకునే పూర్తి హక్కు నిర్వాహకులకు ఉంటుంది.</span>
             </div>
             <div style="font-size:11.5px;margin-bottom:4px;">
-              <b>3. Surety Guarantee (పూచీదారుల బాధ్యత):</b> The undersigned Sureties jointly and severally guarantee prompt repayment until final Term ${chit.terms.length} (${chit.terms[chit.terms.length - 1].date}) is settled.<br>
-              <i>చివరి టర్మ్ ${chit.terms.length} (${chit.terms[chit.terms.length - 1].date}) వరకు అన్ని వాయిదాలు సక్రమంగా చెల్లించే బాధ్యతకు క్రింది పూచీదారులు సంయుక్తంగా మరియు వ్యక్తిగతంగా బాధ్యత వహిస్తున్నారు.</i>
+              <b>3. Surety Guarantee (పూచీదారుల బాధ్యత):</b> The undersigned Sureties jointly and severally guarantee prompt repayment until final Term ${chit.terms.length} (${chit.terms[chit.terms.length - 1].date}) is fully settled.<br>
+              <span style="color:#334155;">చివరి టర్మ్ ${chit.terms.length} (${chit.terms[chit.terms.length - 1].date}) వరకు అన్ని వాయిదాలు సక్రమంగా చెల్లించే బాధ్యతకు క్రింది పూచీదారులు సంయుక్తంగా మరియు వ్యక్తిగతంగా బాధ్యత వహిస్తున్నారు.</span>
             </div>
-            ${extraCond ? `<div style="font-size:11.5px;margin-top:6px;border-top:1px dashed #cbd5e1;padding-top:4px;"><b>4. Additional Notes:</b> ${extraCond}</div>` : ''}
+            ${extraCond ? `<div style="font-size:11.5px;border-top:1px dashed #cbd5e1;padding-top:5px;margin-top:5px;"><b>4. Additional Conditions:</b> ${extraCond}</div>` : ''}
           </div>
 
-          <strong style="font-size:11.5px;">Future Repayment Schedule / భవిష్యత్ చెల్లింపుల పట్టిక (${remTerms.length} Terms):</strong>
-          <table style="margin-top:4px;margin-bottom:20px;">
-            <thead><tr><th>Term (టర్మ్)</th><th>Due Month (నెల)</th><th>Amount (మొత్తం)</th><th>Type (రకం)</th></tr></thead>
+          <strong style="font-size:12px;">Future Repayment Schedule / భవిష్యత్ చెల్లింపుల పట్టిక (${remTerms.length} Terms):</strong>
+          <table style="margin-top:5px;margin-bottom:24px;">
+            <thead><tr><th>Term (టర్మ్)</th><th>Due Month (నెల)</th><th>Amount (మొత్తం)</th><th>Category (రకం)</th></tr></thead>
             <tbody>${futureScheduleRows}</tbody>
           </table>
 
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;text-align:center;font-size:11px;">
-            <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Prized Subscriber (సభ్యుని సంతకం)</b><br>${m.name}</div>
-            <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Sureties (పూచీదారుల సంతకాలు)</b><br>Guarantor 1 & 2</div>
-            <div style="border-top:1px solid #0f172a;padding-top:4px;"><b>Foreman / Witness (నిర్వాహకుడు)</b><br>Signature & Date</div>
+          <div class="sig-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px;text-align:center;font-size:11.5px;">
+            <div style="border-top:1.5px solid #0f172a;padding-top:5px;"><b>Prized Subscriber (సభ్యుని సంతకం)</b><br>${m.name}</div>
+            <div style="border-top:1.5px solid #0f172a;padding-top:5px;"><b>Sureties (పూచీదారుల సంతకాలు)</b><br>Guarantor 1 & 2</div>
+            <div style="border-top:1.5px solid #0f172a;padding-top:5px;"><b>Foreman / Witness (నిర్వాహకుడు)</b><br>Signature & Date</div>
           </div>
         </div>
       `;
@@ -1339,7 +1470,6 @@
       renderAll();
     }
 
-    // HELPER: Count scheduled monthly or annual due dates elapsed from start date till today
     function countScheduledInstallmentsElapsed(startStr, today, dueDay, isAnnual) {
       const s = new Date(startStr);
       if (isNaN(s.getTime()) || s > today) return 0;
@@ -1365,12 +1495,19 @@
       return count;
     }
 
-    // COMPREHENSIVE EMI (AUTO FROM START DATE TILL TODAY), ANNUAL INSTALLMENT & COMPOUNDING ENGINE
+    // 30-DAY MONTH INTEREST & AUTO-DEDUCTING EMI CALCULATION ENGINE
     function calcLoanMetrics(loan) {
       const startStr = loan.startDate || new Date().toISOString().slice(0, 10);
       const start = new Date(startStr);
       const today = new Date();
-      const days = Math.max(0, Math.floor((today - start) / 86400000));
+      const totalDays = Math.max(0, Math.floor((today - start) / 86400000));
+
+      // Standard 30-day month breakdown (whole months + remaining days out of 30)
+      const wholeMonths = Math.floor(totalDays / 30);
+      const remDays = totalDays % 30;
+      const exactMonths = totalDays / 30;
+      const durationLabel = `${wholeMonths} Mo, ${remDays}d`;
+
       const monthlyRate = loan.rateType === 'RUPEE' ? (Number(loan.rate || 0) / 100) : (Number(loan.rate || 0) / 1200);
       const annualRate = monthlyRate * 12;
       const P = Number(loan.principal || 0);
@@ -1378,7 +1515,6 @@
       const manualPaid = reps.reduce((s, r) => s + Number(r.amount || 0), 0);
       const mode = loan.compound || 'SIMPLE';
 
-      // 1. BANK REDUCING-BALANCE MONTHLY EMI OR ANNUAL INSTALLMENT LOAN (AUTO-CALCULATES ALREADY PAID FROM START DATE TILL TODAY)
       if (mode === 'EMI' || mode === 'ANNUAL_PAY') {
         const isAnnual = mode === 'ANNUAL_PAY';
         const n = Math.max(1, Number(loan.tenure || (isAnnual ? 5 : 60)));
@@ -1416,9 +1552,11 @@
 
         return {
           isScheduleMode: true,
-          modeLabel: isAnnual ? 'Annual Installment Loan' : 'Bank Reducing EMI',
+          modeLabel: isAnnual ? 'Annual Installment' : 'Bank Reducing EMI',
           installmentLabel: isAnnual ? 'Annual Installment' : 'Monthly EMI',
-          days,
+          days: totalDays,
+          exactMonths,
+          durationLabel,
           emi,
           tenure: n,
           autoScheduledPaid,
@@ -1432,45 +1570,45 @@
         };
       }
 
-      // 2. COMPOUNDING & SIMPLE INTEREST MODES (MONTHLY, QUARTERLY, HALF-YEARLY, YEARLY, SIMPLE)
+      // 30-DAY MONTH COMPOUNDING & SIMPLE INTEREST
       let interest = 0;
       let modeLabel = 'Simple Interest';
       if (mode === 'MONTHLY') {
         modeLabel = 'Monthly Compound';
-        const fullMonths = Math.floor(days / 30);
-        const remDays = days % 30;
-        const amt = P * Math.pow(1 + monthlyRate, fullMonths);
+        const amt = P * Math.pow(1 + monthlyRate, wholeMonths);
         interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
       } else if (mode === 'QUARTERLY') {
         modeLabel = 'Quarterly Compound';
-        const qRate = annualRate / 4;
-        const fullQ = Math.floor(days / 91.25);
-        const remDays = days - fullQ * 91.25;
+        const qRate = monthlyRate * 3;
+        const fullQ = Math.floor(wholeMonths / 3);
+        const remM = (wholeMonths % 3) + (remDays / 30);
         const amt = P * Math.pow(1 + qRate, fullQ);
-        interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
+        interest = (amt - P) + (amt * monthlyRate * remM);
       } else if (mode === 'HALF_YEARLY') {
         modeLabel = 'Half-Yearly Compound';
-        const hRate = annualRate / 2;
-        const fullH = Math.floor(days / 182.5);
-        const remDays = days - fullH * 182.5;
+        const hRate = monthlyRate * 6;
+        const fullH = Math.floor(wholeMonths / 6);
+        const remM = (wholeMonths % 6) + (remDays / 30);
         const amt = P * Math.pow(1 + hRate, fullH);
-        interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
+        interest = (amt - P) + (amt * monthlyRate * remM);
       } else if (mode === 'COMPOUND') {
         modeLabel = 'Yearly Compound';
-        const fullY = Math.floor(days / 365);
-        const remDays = days % 365;
+        const fullY = Math.floor(wholeMonths / 12);
+        const remM = (wholeMonths % 12) + (remDays / 30);
         const amt = P * Math.pow(1 + annualRate, fullY);
-        interest = (amt - P) + (amt * monthlyRate * (remDays / 30));
+        interest = (amt - P) + (amt * monthlyRate * remM);
       } else {
         modeLabel = 'Simple Interest';
-        interest = P * monthlyRate * (days / 30);
+        interest = P * monthlyRate * exactMonths;
       }
 
       const net = Math.max(0, P + interest - manualPaid);
       return {
         isScheduleMode: false,
         modeLabel,
-        days,
+        days: totalDays,
+        exactMonths,
+        durationLabel,
         interest,
         paid: manualPaid,
         net
@@ -1486,7 +1624,7 @@
 
         const schedCol = c.isScheduleMode
           ? `<b>${c.paidEmis} Paid | ${c.remEmis} Left</b><br><small style="color:var(--amber)">Next Due: ${c.nextDueDate}</small>`
-          : `${l.startDate} (${c.days}d)<br><small style="color:var(--primary)">${c.modeLabel}</small>`;
+          : `<b>${c.durationLabel}</b> (${c.exactMonths.toFixed(2)}m)<br><small style="color:var(--muted)">From ${l.startDate}</small>`;
 
         const intOrEmiCol = c.isScheduleMode
           ? `<span style="font-weight:700;color:var(--primary)">${c.installmentLabel === 'Annual Installment' ? 'Yearly' : 'EMI'}: ${fmt(c.emi)}</span><br><small style="color:var(--muted)">Total Int: ${fmt(c.interest)}</small>`
@@ -1571,13 +1709,13 @@
       } else {
         document.getElementById('lnModalTitle').textContent = 'Add Lending / Borrowing / Bank EMI';
         document.getElementById('lnEditId').value = '';
-        document.getElementById('lnType').value = 'BORROWED';
+        document.getElementById('lnType').value = 'LENT';
         document.getElementById('lnPerson').value = '';
         document.getElementById('lnPrincipal').value = '';
         document.getElementById('lnDate').value = new Date().toISOString().slice(0, 10);
-        document.getElementById('lnRateType').value = 'ANNUAL';
+        document.getElementById('lnRateType').value = 'RUPEE';
         document.getElementById('lnRate').value = '';
-        document.getElementById('lnCompound').value = 'EMI';
+        document.getElementById('lnCompound').value = 'SIMPLE';
         document.getElementById('lnTenure').value = 60;
         document.getElementById('lnDueDay').value = 5;
         document.getElementById('lnCustomEmi').value = '';
@@ -1779,7 +1917,8 @@
 
     function printFullPage() {
       document.getElementById('printArea').innerHTML = document.querySelector('.container').innerHTML;
-      window.print();
+      document.getElementById('docModal').style.display = 'flex';
+      setTimeout(() => window.print(), 150);
     }
 
     function setupPin() {
